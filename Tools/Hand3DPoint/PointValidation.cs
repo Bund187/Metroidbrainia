@@ -112,6 +112,9 @@ namespace Metroidbrainia
             {string test=scenario;Case("document_response_"+test,()=>DocumentResponse(test));}
             foreach(string scenario in new[]{"off","throttle","references","not_ready","reach","obstacle","pickup","handedit","projection","display","callback_destroyed","display_transition"})
             {string test=scenario;Case("document_diagnostic_"+test,()=>DocumentDiagnostics(test));}
+            foreach(bool universal in new[]{false,true})
+                foreach(string scenario in new[]{"mouse","gamepad","wrong_pose","handedit","occupied","pause","disable","cancel","presentation","rapid","cinemachine","configuration","controls","compatibility","calibration_anchor","calibration_layout","calibration_clipped","calibration_persistence"})
+                {bool u=universal;string test=scenario;Case("ok_view_"+test+"_"+u,()=>OKView(u,test));}
             if(rows.Count==0)rows.Add(new Row{name="selection",status="FAIL",detail="No Point cases match: "+caseFilter});
             File.WriteAllText("point-results.json",JsonUtility.ToJson(new Report{runId=RunId(),scope="Isolated Unity numeric/state tests; input origin intentions Mouse/Gamepad, not physical devices or Game visual approval.",assertions=checks,maxTipError=maxTipError,cases=rows.ToArray()},true));
             EditorApplication.Exit(rows.Any(r=>r.status=="FAIL")?1:0);
@@ -225,6 +228,202 @@ namespace Metroidbrainia
             Check(!Get<bool>(bell,"swinging"),"Invalid world contact activated bell: "+scenario);
             if(scenario=="rapid_tip")
             {Finish(f);Move(f,f.center);Check(f.actions.TryExecute() && Get<bool>(bell,"swinging"),"Fresh contact not sampled after rapid movement");}
+        }
+        static void OKView(bool universal,string scenario)
+        {
+            var f=Create(universal);Mask(f,3);
+            var view=f.rig.gameObject.AddComponent<Hand3DOKView>();Call(view,"Awake");
+            Set(f.input,"okView",view);Set(f.arm,"okView",view);Set(f.rig,"okView",view);
+            var camera=new GameObject("OK world camera fixture").AddComponent<Camera>();camera.fieldOfView=67.125f;
+            Set(view,"worldCamera",camera);float original=camera.fieldOfView;
+            Unity.Cinemachine.CinemachineCamera virtualCamera=null;
+            if(scenario=="cinemachine")
+            {
+                virtualCamera=new GameObject("OK Cinemachine fixture").AddComponent<Unity.Cinemachine.CinemachineCamera>();
+                var lens=virtualCamera.Lens;lens.FieldOfView=53.75f;virtualCamera.Lens=lens;Set(view,"viewCamera",virtualCamera);original=lens.FieldOfView;
+            }
+            var definition=ScriptableObject.CreateInstance<Hand3DOKViewAction>();
+            Set(f.actions,"bindings",new[]{new Hand3DPoseActions.Binding{gesture=(FlexedFingers)3,actions=new Hand3DGestureAction[]{definition}}});
+            UnityEngine.InputSystem.InputAction[] gameplayFixture=null;
+            try
+            {
+                if(scenario=="controls")
+                {
+                    // Editor state fixture: PlayerInput's Play-mode OnEnable has not run.
+                    Set(Get<UnityEngine.InputSystem.PlayerInput>(f.input,"playerInput"),"m_InputActive",true);
+                    gameplayFixture=Get<UnityEngine.InputSystem.InputAction[]>(f.input,"blockedGameplay");
+                    for(int i=0;i<gameplayFixture.Length;i++)
+                    {gameplayFixture[i]=new UnityEngine.InputSystem.InputAction("Gameplay fixture "+i,UnityEngine.InputSystem.InputActionType.Value);gameplayFixture[i].Enable();}
+                    var starter=Get<StarterAssets.StarterAssetsInputs>(f.input,"starterInputs");starter.cursorInputForLook=true;
+                    Call(f.input,"SetGameplayBlocked",true);
+                }
+                if(scenario=="configuration")
+                {
+                    string library=EditorJsonUtility.ToJson(f.rig.RuntimePoses);
+                    Object.DestroyImmediate(view);
+                    var originalBinding=new Hand3DPoseActions.Binding{gesture=(FlexedFingers)29,actions=new Hand3DGestureAction[]{AssetDatabase.LoadAssetAtPath<Hand3DPointClickAction>(Hand3DPointPreparation.Folder+"/TestArmPointClick.asset")}};
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(originalBinding.onEvent,f.actions.CancelAction);
+                    Set(f.actions,"bindings",new[]{originalBinding});
+                    Hand3DOKViewPreparation.Prepare(f.rig);Hand3DOKViewPreparation.Prepare(f.rig);
+                    view=f.rig.GetComponent<Hand3DOKView>();
+                    var binding=Get<Hand3DPoseActions.Binding[]>(f.actions,"bindings").Single(b=>b.gesture==(FlexedFingers)3);
+                    Check(binding.actions.Count(a=>a is Hand3DOKViewAction)==1 && f.rig.GetComponents<Hand3DOKView>().Length==1,"Preparation duplicated action/component");
+                    var point=Get<Hand3DPoseActions.Binding[]>(f.actions,"bindings").Single(b=>b.gesture==(FlexedFingers)29);
+                    Check(point.actions.Length==1 && point.actions[0] is Hand3DPointClickAction && point.onEvent.GetPersistentTarget(0)==f.actions && point.onEvent.GetPersistentMethodName(0)=="CancelAction","Preparation changed existing Point actions/events");
+                    Check(EditorJsonUtility.ToJson(f.rig.RuntimePoses)==library,"Preparation changed runtime poses");return;
+                }
+                if(scenario=="wrong_pose"){Mask(f,29);f.actions.TryExecute();Check(!view.IsPresenting,"Non-OK entered viewer");return;}
+                if(scenario=="handedit")
+                {f.arm.ToggleMode();Call(f.arm,"UpdateMovement",1f);Call(f.rig,"UpdateRig",1f);f.actions.TryExecute();Check(!view.IsPresenting,"HandEdit entered viewer");return;}
+                if(scenario=="occupied")
+                {Check(f.coordinator.TryAcquire(f.door,Hand3DInteractionState.Door,true,Quaternion.identity),"Failed to create occupied hand");Check(!f.actions.TryExecute() && !view.IsPresenting,"Occupied hand entered viewer");return;}
+                Check(f.actions.TryExecute(scenario=="gamepad"?Hand3DActionInput.Gamepad:Hand3DActionInput.Mouse),"OK request rejected");
+                Check(view.IsPresenting && !f.coordinator.IsOccupied,"Viewer did not defer acquisition until dispatch completed");
+                Call(view,"Tick",.05f,true);Call(f.arm,"UpdateMovement",.05f);Call(f.rig,"UpdateRig",.05f);
+                Check(view.Weight>0 && view.Weight<1 && f.coordinator.Owns(view) && !f.input.IsArmModeActive,"Entry did not blend or release arm controls");
+                if(scenario.StartsWith("calibration_"))Check(!view.TryAlignOpeningToScreenCenter(out _),"Calibration allowed a partial transition");
+                Check(!f.coordinator.CanAcquire(f.door) && !f.coordinator.CanAcquire(f.document) && !f.actions.TryExecute(),"Viewer failed to exclude other interactions");
+                Check(f.state.Current==(FlexedFingers)3,"Viewer changed logical fingers");
+                if(scenario=="controls")
+                {
+                    var gameplay=Get<UnityEngine.InputSystem.InputAction[]>(f.input,"blockedGameplay");
+                    Check(gameplay[0].enabled && gameplay[1].enabled && !Get<bool>(f.input,"gameplayBlocked"),"Viewer did not restore Look and Move");
+                    var starter=Get<StarterAssets.StarterAssetsInputs>(f.input,"starterInputs");
+                    Check(starter.cursorInputForLook,"Viewer still blocked camera look");
+                    starter.MoveInput(new Vector2(.5f,.7f));starter.LookInput(new Vector2(1f,2f));
+                }
+                if(scenario=="pause")
+                {
+                    float before=view.Weight,fov=camera.fieldOfView;
+                    var offset=Get<Vector3>(view,"openingOffsetInHand");
+                    Vector3 opening=f.arm.ArmCamera.transform.InverseTransformPoint(f.arm.Hand.TransformPoint(offset));
+                    Call(view,"Tick",1f,false);Check(view.Weight==before && camera.fieldOfView==fov && f.coordinator.Owns(view),"Pause/map changed viewer presentation");
+                    f.arm.ArmCamera.transform.Rotate(0f,3f,0f,Space.World);Call(f.rig,"UpdateRig",0f);
+                    Check(Vector3.Distance(opening,f.arm.ArmCamera.transform.InverseTransformPoint(f.arm.Hand.TransformPoint(offset)))<.0001f,"Unscaled camera update displaced paused viewer");
+                    Call(view,"Tick",.05f,true);Check(view.Weight>before,"Viewer failed to resume after pause/map");
+                }
+                if(scenario=="disable" || scenario=="cancel")
+                {
+                    if(scenario=="disable"){view.enabled=false;Call(view,"OnDisable");}else f.coordinator.CancelSession();
+                    Check(!view.IsPresenting && !f.coordinator.IsOccupied && camera.fieldOfView==original,"Cancellation did not restore camera/lease");return;
+                }
+                if(scenario=="rapid")
+                {
+                    Call(f.input,"ProcessOKViewInput",true,true);Check(!view.IsExiting,"Entry press also exited viewer");
+                    Call(f.input,"ProcessOKViewInput",false,false);Call(f.input,"ProcessOKViewInput",true,true);Check(view.IsExiting,"Second press did not exit without R2");
+                    Call(f.input,"ProcessOKViewInput",true,true);Check(view.IsExiting,"Repeated held input restarted viewer");
+                }
+                else
+                {
+                    Call(view,"Tick",1f,true);Call(f.arm,"UpdateMovement",.016f);Call(f.rig,"UpdateRig",.016f);
+                    if(scenario.StartsWith("calibration_"))OKCalibration(f,view,camera,scenario);
+                    if(scenario=="presentation")
+                    {
+                        var target=Get<Vector3>(view,"openingPosition");var offset=Get<Vector3>(view,"openingOffsetInHand");
+                        Quaternion orientation=Quaternion.Inverse(f.arm.ArmCamera.transform.rotation)*f.arm.Hand.rotation;
+                        for(int i=0;i<120;i++)
+                        {
+                            f.arm.ArmCamera.transform.Rotate(0f,.3f,0f,Space.World);
+                            Call(view,"Tick",1f/60,true);Call(f.arm,"UpdateMovement",1f/60);Call(f.rig,"UpdateRig",1f/60);
+                            Check(Vector3.Distance(f.arm.ArmCamera.transform.InverseTransformPoint(f.arm.Hand.TransformPoint(offset)),target)<.0001f,"Opening drifted away from camera-space target");
+                            Check(Quaternion.Angle(orientation,Quaternion.Inverse(f.arm.ArmCamera.transform.rotation)*f.arm.Hand.rotation)<.01f,"Full viewer hand orientation drifted");
+                        }
+                    }
+                    if(scenario=="cinemachine")Check(virtualCamera.Lens.FieldOfView==Get<float>(view,"targetFieldOfView") && camera.fieldOfView==67.125f,"FOV was applied to output camera rather than Cinemachine");
+                    Call(f.input,"ProcessOKViewInput",false,false);Call(f.input,"ProcessOKViewInput",true,true);
+                    Check(view.IsExiting,"Exit requires R2 or failed to toggle");
+                }
+                Call(view,"Tick",.05f,true);Check(view.IsPresenting,"Exit teleported instead of blending");
+                Call(view,"Tick",1f,true);Call(f.arm,"UpdateMovement",.016f);Call(f.rig,"UpdateRig",.016f);
+                Check(!view.IsPresenting && !f.coordinator.IsOccupied && (virtualCamera!=null?virtualCamera.Lens.FieldOfView:camera.fieldOfView)==original,"FOV/lease did not restore exactly");
+                Check(f.state.Current==(FlexedFingers)3 && Get<bool>(f.input,"waitForRelease"),"Exit did not restore coherent Exploration control");
+                if(scenario=="controls")
+                {
+                    var starter=Get<StarterAssets.StarterAssetsInputs>(f.input,"starterInputs");
+                    Check(starter.move==new Vector2(.5f,.7f) && starter.look==new Vector2(1f,2f),"Exit swallowed held movement/look input");
+                }
+                if(scenario=="compatibility")
+                {
+                    Set(f.input,"<IsArmModeActive>k__BackingField",true);Mask(f,29);Move(f,f.center);
+                    var click=AssetDatabase.LoadAssetAtPath<Hand3DPointClickAction>(Hand3DPointPreparation.Folder+"/TestArmPointClick.asset");
+                    var world=AssetDatabase.LoadAssetAtPath<Hand3DPointWorldAction>(Hand3DPointPreparation.Folder+"/TestArmPointWorld.asset");
+                    Set(f.actions,"bindings",new[]{new Hand3DPoseActions.Binding{gesture=(FlexedFingers)29,actions=new Hand3DGestureAction[]{click,world}}});
+                    var bell=MakeBell(f,f.center);Check(f.actions.TryExecute() && f.point.LastAccepted,"Point failed after leaving OK View");
+                    Finish(f);bell.GetComponent<Collider>().enabled=false;Mask(f,3);Move(f,f.center);
+                    var door=(DoorHandInteractable)typeof(Phase1Validation).GetMethod("Door",Flags).Invoke(null,new object[]{f.original,"After OK View door",f.center,.7f,false,true});
+                    Call(f.door,"Tick",.02f);Check(f.coordinator.Owns(f.door),"GrabDoor failed after OK View");
+                    f.coordinator.CancelSession();Call(f.rig,"UpdateRig",1f);door.transform.position+=Vector3.right*5f;
+                    NewDocument(f,f.center,.7f);Move(f,f.center);Call(f.document,"Tick",.02f);
+                    Check(((Hand3DDocumentInteractor)f.document).IsHolding,"GrabDocument failed after OK View");
+                }
+            }
+            finally
+            {
+                view.StopImmediately();Object.DestroyImmediate(definition);
+                if(f.coordinator.IsOccupied)f.coordinator.CancelSession();
+                if(gameplayFixture!=null)foreach(var gameplay in gameplayFixture)gameplay.Dispose();
+            }
+        }
+        static void OKCalibration(Fixture f,Hand3DOKView view,Camera world,string scenario)
+        {
+            Transform anchor=Hand3DOKViewCalibration.CreateAnchor(view);
+            Check(anchor.parent==f.arm.Hand && view.OpeningAnchor==anchor,"Anchor is not attached to wrist");
+            anchor.localPosition+=new Vector3(.023f,-.012f,.004f);
+            Vector3 edited=anchor.localPosition;
+            var image=Get<UnityEngine.UI.RawImage>(f.original,"armImage");Set(view,"armDisplay",image);
+            if(scenario=="calibration_clipped")
+            {
+                image.rectTransform.anchorMin=image.rectTransform.anchorMax=Vector2.zero;
+                image.rectTransform.pivot=Vector2.zero;image.rectTransform.anchoredPosition=Vector2.zero;image.rectTransform.sizeDelta=new Vector2(10,10);
+                Canvas.ForceUpdateCanvases();
+                Vector3 before=Get<Vector3>(view,"openingPosition"),root=view.transform.position;
+                Check(!view.TryAlignOpeningToScreenCenter(out _),"Calibration accepted an invisible screen centre");
+                Check(before==Get<Vector3>(view,"openingPosition") && root==view.transform.position,"Failed calibration changed presentation");return;
+            }
+            foreach(float aspect in scenario=="calibration_layout"?new[]{4f/3,16f/9,21f/9}:new[]{16f/9})
+            {
+                if(scenario=="calibration_layout")
+                {
+                    f.arm.ArmCamera.aspect=aspect;
+                    image.uvRect=new Rect(.1f,.05f,.8f,.9f);
+                    image.rectTransform.localScale=new Vector3(1.1f,.95f,1);
+                    image.rectTransform.anchoredPosition+=new Vector2(7,-3);
+                    Canvas.ForceUpdateCanvases();
+                }
+                Quaternion rotation=view.transform.rotation,wrist=f.arm.Hand.rotation;
+                Vector3 scale=view.transform.localScale;float fov=world.fieldOfView;
+                Check(view.TryAlignOpeningToScreenCenter(out string reason),"Alignment failed: "+reason);
+                Check(view.TryGetCalibrationProjection(out Vector2 opening,out Vector2 center,out reason) && Vector2.Distance(opening,center)<.1f,"Rendered opening not centred: "+reason);
+                Check(Quaternion.Angle(rotation,view.transform.rotation)<.01f && Quaternion.Angle(wrist,f.arm.Hand.rotation)<.01f && scale==view.transform.localScale && fov==world.fieldOfView,"Alignment modified orientation, scale or FOV");
+                for(int i=0;i<12;i++)
+                {
+                    f.arm.ArmCamera.transform.Rotate(1f,3f,0f,Space.World);
+                    Call(f.arm,"UpdateMovement",.016f);Call(f.rig,"UpdateRig",.016f);
+                    Check(anchor.localPosition==edited,"Locked presentation overwrote anchor editing");
+                    Check(view.TryGetCalibrationProjection(out opening,out center,out reason) && Vector2.Distance(opening,center)<.1f,"Calibration drifted on camera rotation");
+                }
+            }
+            if(scenario=="calibration_persistence")
+            {
+                string path=view.gameObject.scene.path;byte[] original=File.ReadAllBytes(path);
+                string clipboard=EditorGUIUtility.systemCopyBuffer,key="Metroidbrainia.OKView.Calibration.v1",session=SessionState.GetString(key,"");
+                try
+                {
+                    // Only the marked isolated validation project is opened by this runner.
+                    EditorSceneManager.SaveScene(view.gameObject.scene);
+                    Vector3 calibrated=Get<Vector3>(view,"openingPosition");
+                    Hand3DOKViewCalibration.Copy(view);
+                    Set(view,"openingPosition",Vector3.one);anchor.localPosition=Vector3.one;
+                    Hand3DOKViewCalibration.Apply(view);Undo.FlushUndoRecordObjects();
+                    Check(Get<Vector3>(view,"openingPosition")==calibrated && anchor.localPosition==edited,"Copy/apply lost calibration");
+                    Undo.PerformUndo();Check(Get<Vector3>(view,"openingPosition")==Vector3.one && anchor.localPosition==Vector3.one,"Calibration Undo failed");
+                    Undo.PerformRedo();Check(Get<Vector3>(view,"openingPosition")==calibrated && anchor.localPosition==edited,"Calibration Redo failed");
+                    var other=new GameObject("Other calibration owner").AddComponent<Hand3DOKView>();
+                    bool rejected=false;try{Hand3DOKViewCalibration.Apply(other);}catch(InvalidOperationException){rejected=true;}
+                    Check(rejected,"Calibration applied to a different owner");Object.DestroyImmediate(other);
+                }
+                finally { File.WriteAllBytes(path,original);EditorGUIUtility.systemCopyBuffer=clipboard;SessionState.SetString(key,session); }
+            }
         }
         static void DocumentDiagnostics(string scenario)
         {

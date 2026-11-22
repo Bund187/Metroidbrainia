@@ -48,6 +48,7 @@ namespace Metroidbrainia.Hand3DExperiment
         private bool returningFromContact;
         private float releaseDepth;
         private Hand3DRig rig;
+        private Hand3DOKView okView;
 
         public bool IsReady => initialized;
         public Transform Hand => hand;
@@ -82,6 +83,7 @@ namespace Metroidbrainia.Hand3DExperiment
         public bool Initialize()
         {
             if (initialized) return true;
+            okView = GetComponent<Hand3DOKView>();
             rig=GetComponent<Hand3DRig>();
             if (!ExperimentScope.IsAllowed(this) || armCamera == null || upperArm == null || forearm == null || hand == null
                 || upperArm == forearm || forearm == hand || !forearm.IsChildOf(upperArm) || !hand.IsChildOf(forearm)
@@ -231,6 +233,7 @@ namespace Metroidbrainia.Hand3DExperiment
         private void UpdateMovement(float deltaTime)
         {
             if (!initialized || deltaTime <= 0f) return;
+            if (okView != null) okView.RestoreBeforeMovement();
             if(rig!=null){rig.PreparePoseSystem();if(rig.UniversalActive)return;}
             // Follow the dedicated camera after Starter Assets/Cinemachine. Never smooth camera attachment.
             ApplyFrame(modes.TargetFrame);

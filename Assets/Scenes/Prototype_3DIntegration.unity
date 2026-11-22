@@ -34488,6 +34488,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5825879135421679753, guid: 43f04a770713dc94d9087c46e8490e9d, type: 3}
   m_PrefabInstance: {fileID: 657491640}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &657884191
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 657884192}
+  m_Layer: 0
+  m_Name: OKOpeningAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &657884192
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657884191}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.00387, y: 0.00736, z: 0.00205}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2137798136}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &658888200
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -67718,6 +67749,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4587523157403921925, guid: e02109bd99e998b48835943574f2068c, type: 3}
   m_PrefabInstance: {fileID: 1497777608}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1498636520 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1322753380729825397, guid: 9c489a8547f4d9e4387da15a4ff82c81, type: 3}
+  m_PrefabInstance: {fileID: 191286998}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9dfa5b682dcd46bda6128250e975f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCamera
 --- !u!1 &1502725674
 GameObject:
   m_ObjectHideFlags: 0
@@ -97104,6 +97146,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -5073965245343192389, guid: 55e197b20808e9349a4188cb28d51665, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1760735068}
+    - targetCorrespondingSourceObject: {fileID: -5073965245343192389, guid: 55e197b20808e9349a4188cb28d51665, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 657884192}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 55e197b20808e9349a4188cb28d51665, type: 3}
       insertIndex: -1
@@ -97144,6 +97189,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 55e197b20808e9349a4188cb28d51665, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2137798140}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 55e197b20808e9349a4188cb28d51665, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2137798153}
   m_SourcePrefab: {fileID: 100100000, guid: 55e197b20808e9349a4188cb28d51665, type: 3}
 --- !u!4 &2137798119 stripped
 Transform:
@@ -97710,6 +97758,13 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls: []
     invokeOriginalGestureEvent: 1
+  - gesture: 3
+    actions:
+    - {fileID: 11400000, guid: 442bb25374a4af8409efbc925717b781, type: 2}
+    onEvent:
+      m_PersistentCalls:
+        m_Calls: []
+    invokeOriginalGestureEvent: 1
 --- !u!114 &2137798151
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97823,6 +97878,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be427109ad16f134898e69d3cd3f9083, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.Hand3DExperiment.Hand3DFingerState
+--- !u!114 &2137798153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137798139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f9a5686a25473e48baca884f660e6d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.Hand3DExperiment.Hand3DOKView
+  worldCamera: {fileID: 997391488}
+  viewCamera: {fileID: 1498636520}
+  okCombination: 3
+  openingPosition: {x: -0.00000052154064, y: -0.00000004307367, z: 0.5000013}
+  openingOffsetInHand: {x: 0, y: 0.045, z: 0.015}
+  cameraEulerOffset: {x: -22, y: -12, z: 0}
+  forearmEulerOffset: {x: 10, y: 0, z: 0}
+  wristEulerOffset: {x: 0, y: 5, z: -45}
+  presentationScale: 8
+  targetFieldOfView: 30
+  entryDuration: 0.4
+  exitDuration: 0.3
+  smoothing: 1
+  okOpeningAnchor: {fileID: 657884192}
+  armDisplay: {fileID: 0}
+  showCalibrationMarkers: 0
 --- !u!1 &2139919352
 GameObject:
   m_ObjectHideFlags: 0

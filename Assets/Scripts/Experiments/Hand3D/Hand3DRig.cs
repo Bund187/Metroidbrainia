@@ -114,6 +114,7 @@ namespace Metroidbrainia.Hand3DExperiment
             if (fingerState == null) fingerState = GetComponent<Hand3DFingerState>();
             if (poseRecognizer == null) poseRecognizer = GetComponent<Hand3DPoseRecognizer>();
             if (poseActions == null) poseActions = GetComponent<Hand3DPoseActions>();
+            okView = GetComponent<Hand3DOKView>();
             if (!ExperimentScope.IsAllowed(this) || fingerState == null || fingers == null)
                 return Fail("Use this rig only in TestArmScene and assign its finger state and five finger bindings.");
 
@@ -263,6 +264,7 @@ namespace Metroidbrainia.Hand3DExperiment
 
         private void RequestTransition() => transitionPending = true;
 
+        private Hand3DOKView okView;
         private void LateUpdate() => UpdateRig(Time.deltaTime);
 
         public void SelectPoseSystem(PoseSystem system,Hand3DRuntimePoses profiles=null)
@@ -297,13 +299,19 @@ namespace Metroidbrainia.Hand3DExperiment
 
         private void UpdateRig(float deltaTime)
         {
-            if (!initialized || deltaTime <= 0f)
+            if (!initialized) return;
+            if (deltaTime <= 0f)
+            {
+                // Cinemachine can update on unscaled time while menus are open.
+                if (okView != null && okView.IsPresenting) { okView.RestoreBeforeMovement(); okView.ApplyAfterRig(); }
                 return;
+            }
             PreparePoseSystem();
             if(UniversalActive)
             {
                 if(armMovement==null || !armMovement.isActiveAndEnabled || !armMovement.IsReady){if(interactionPose!=null)interactionPose.Tick(deltaTime);return;}
-                try {composition.Evaluate(deltaTime,fingerState,poseRecognizer,poseActions,interactionPose).Commit();transitionPending=false;}
+                try {composition.Evaluate(deltaTime,fingerState,poseRecognizer,poseActions,interactionPose).Commit();transitionPending=false;
+                    if (okView != null) okView.ApplyAfterRig();}
                 catch(Exception error)
                 {RestoreAuthoredPose();UniversalActive=false;composition=null;armMovement.Modes.SetUniversalTiming(false);universalError=error.Message;ResetLegacyState();Debug.LogError("[Hand3D Universal] Evaluation rejected; using Legacy. "+universalError,this);}
                 return;
@@ -350,6 +358,7 @@ namespace Metroidbrainia.Hand3DExperiment
                 // IK changes the wrist parent; the rig restores its final orientation without a competing writer.
                 armMovement.Hand.rotation = worldRotation;
             }
+            if (okView != null) okView.ApplyAfterRig();
         }
 
         private void UpdateWristOrientation(float deltaTime)

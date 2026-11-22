@@ -62,6 +62,20 @@ El menú GameObject → Metroidbrainia → Test Hand 3D → Prepare Point Action
 
 ## Reproducir pruebas y preparación
 
+### OK View
+
+Fuera de Play, seleccionar el GameObject con `Hand3DRig` y ejecutar **GameObject → Metroidbrainia → Hand 3D → Prepare OK View**. Solo admite las instancias de `Prototype_3DIntegration` y `TestArmScene`; no guarda la escena automáticamente. Añade `Hand3DOKView`, crea `Assets/Experiments/Hand3D/Actions/OKView.asset` si falta y lo asocia a la combinación OK actual del proyecto (3), conservando los demás bindings, sus eventos, las capturas y las bibliotecas. Repetir la preparación no duplica componentes ni acciones. Guardar únicamente la escena que se desea configurar.
+
+El componente permite asignar MainCamera y su CinemachineCamera (`PlayerFollowCamera`); si se dejan vacíos, resuelve la MainCamera de su propia escena y la cámara virtual activa del Brain al solicitar entrada. El zoom modifica `CinemachineCamera.Lens.FieldOfView` y restaura exactamente el valor capturado; en cámaras sin Brain puede utilizar directamente el FOV de Camera. No se modifican assets de input ni prefabs.
+
+Controles: OK + R2/RMB + L2/LMB entra. Soltar y volver a pulsar L2/LMB sale, aunque R2/RMB ya esté suelto. La primera pulsación mantenida no sirve también como salida. Durante entrada, visor y salida se ignoran los controles de dedos, brazo e inspección/HandEdit; Look y Move pertenecen al controlador del jugador. El coordinador mantiene una sesión Other para impedir puertas, documentos y Point. Tras salir hay que soltar R2/RMB antes de volver a controlar el brazo, evitando una readquisición involuntaria.
+
+Calibración en Game: `Opening Position` centra la abertura en coordenadas locales de ArmCamera (inicio 0,0,0.5); `Opening Offset In Hand` identifica su centro dentro de la muñeca y necesita ajuste visual sobre la malla WRAD. `Camera Euler Offset`, `Forearm Euler Offset` y `Wrist Euler Offset` orientan la mano sin editar la pose OK original. `Presentation Scale` amplía el conjunto; `Target Field Of View`, `Entry Duration`, `Exit Duration` y `Smoothing` configuran zoom/transiciones. Mantener la abertura y los dedos delante del near clip de ArmCamera. No cambian la RenderTexture, materiales ni shaders.
+
+Pausa/mapa congelan la transición y mantienen el visor, sin sustituir el asset de acciones del PlayerInput. El rig conserva la posición relativa a ArmCamera incluso si Cinemachine actualiza con tiempo no escalado. Al reanudar, soltar el botón de acción antes de pulsarlo de nuevo. Desactivar el visor/input o perder su sesión restaura lente y presentación; no se reactiva un controlador de jugador durante teardown.
+
+Pruebas enfocadas: `Run.ps1 -PointOnly -CaseFilter 'ok_view_*'`. Cubren ambos backends, intenciones Mouse/Gamepad, pulsaciones rápidas, cámara/posición, recuperación y compatibilidad después de salir. Son pruebas numéricas en Editor aislado; no sustituyen probar físicamente ratón/mando, apertura de pausa/mapa, tamaño visual del hueco, clipping y estética pixelada en Game. No hay revelación de objetos invisibles.
+
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/Hand3DPoint/Run.ps1 -PointOnly
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File Tools/Hand3DPoint/Run.ps1 -PointOnly -CaseFilter 'reentrant_single_activation_*'
@@ -76,7 +90,7 @@ El runner actual escribe todas las ejecuciones nuevas en `Tools/Hand3DLocalResul
 
 Los casos actuales incluyen `auto_*` y regresiones de contacto de puertas/documentos. Los casos antiguos que dependían de una lista de autorización o de proximidad se adaptaron al contacto exacto. En modo enfocado el runner protege por hash todos los archivos actuales de Assets/Packages/ProjectSettings durante la ejecución, admitiendo las integraciones manuales ya guardadas. La ruta histórica completa conserva sus requisitos de baseline originales; el snapshot enfocado no sustituye esa auditoría histórica.
 
-La ruta completa sin `-PointOnly`, con auditoría y build opcionales, conserva la preparación histórica y sus lanzamientos separados. Agrupar esas suites requiere separar sus llamadas a `EditorApplication.Exit` y garantizar la limpieza entre ellas; queda fuera de esta mejora mínima. Los manifiestos históricos siguen siendo obligatorios incluso en modo enfocado: no eliminar ni ignorar sus dependencias. Las pruebas numéricas automatizadas no sustituyen la validación visual en Unity.
+La ruta completa sin `-PointOnly`, con auditoría y build opcionales, conserva la preparación histórica y sus lanzamientos separados. Agrupar esas suites requiere separar sus llamadas a `EditorApplication.Exit` y garantizar la limpieza entre ellas; queda fuera de esta mejora mínima. El modo enfocado protege los fixtures actuales que utiliza, sin exigir que documentación o evidencias ajenas coincidan con el snapshot anterior a la integración. La ruta completa mantiene sus manifiestos históricos: no eliminar ni ignorar sus dependencias. Las pruebas numéricas automatizadas no sustituyen la validación visual en Unity.
 
 La copia temporal marcada de fases anteriores es obligatoria. No se usa Git, no se descargan paquetes y Unity nunca abre producción como proyecto de pruebas. Los arneses anteriores no se modifican en disco; se conservan las adaptaciones privadas de montaje de fases previas. Los contadores de máscara y auditoría se inyectan solo en TEMP. GC del arnés sigue N/D, sin nuevas cifras de FPS.
 
