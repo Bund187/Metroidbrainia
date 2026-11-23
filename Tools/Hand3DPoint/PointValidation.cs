@@ -113,6 +113,12 @@ namespace Metroidbrainia
             foreach(string scenario in new[]{"off","throttle","references","not_ready","reach","obstacle","pickup","handedit","projection","display","callback_destroyed","display_transition"})
             {string test=scenario;Case("document_diagnostic_"+test,()=>DocumentDiagnostics(test));}
             foreach(bool universal in new[]{false,true})
+                foreach(bool mouse in new[]{false,true})
+                    foreach(string scenario in new[]{"held","released","late_press","pause","handedit","rapid","release_after"})
+                    {bool u=universal,m=mouse;string test=scenario;Case("ok_restore_"+test+"_"+m+"_"+u,()=>OKRestore(u,m,test));}
+            foreach(string scenario in new[]{"state","projection","multiple","render_wide","render_tall","restoration","permanent_reveal","permanent_hide","extra_geometry","extra_mixed","physics_while","physics_reveal","physics_hide","physics_keep","physics_conflict"})
+            { string test=scenario;Case("ok_reveal_"+test,()=>OKReveal(test)); }
+            foreach(bool universal in new[]{false,true})
                 foreach(string scenario in new[]{"mouse","gamepad","wrong_pose","handedit","occupied","pause","disable","cancel","presentation","rapid","cinemachine","configuration","controls","compatibility","calibration_anchor","calibration_layout","calibration_clipped","calibration_persistence"})
                 {bool u=universal;string test=scenario;Case("ok_view_"+test+"_"+u,()=>OKView(u,test));}
             if(rows.Count==0)rows.Add(new Row{name="selection",status="FAIL",detail="No Point cases match: "+caseFilter});
@@ -336,7 +342,7 @@ namespace Metroidbrainia
                 Call(view,"Tick",.05f,true);Check(view.IsPresenting,"Exit teleported instead of blending");
                 Call(view,"Tick",1f,true);Call(f.arm,"UpdateMovement",.016f);Call(f.rig,"UpdateRig",.016f);
                 Check(!view.IsPresenting && !f.coordinator.IsOccupied && (virtualCamera!=null?virtualCamera.Lens.FieldOfView:camera.fieldOfView)==original,"FOV/lease did not restore exactly");
-                Check(f.state.Current==(FlexedFingers)3 && Get<bool>(f.input,"waitForRelease"),"Exit did not restore coherent Exploration control");
+                Check(f.state.Current==(FlexedFingers)3 && !Get<bool>(f.input,"waitForRelease"),"Exit did not restore coherent Exploration control");
                 if(scenario=="controls")
                 {
                     var starter=Get<StarterAssets.StarterAssetsInputs>(f.input,"starterInputs");
@@ -362,6 +368,331 @@ namespace Metroidbrainia
                 view.StopImmediately();Object.DestroyImmediate(definition);
                 if(f.coordinator.IsOccupied)f.coordinator.CancelSession();
                 if(gameplayFixture!=null)foreach(var gameplay in gameplayFixture)gameplay.Dispose();
+            }
+        }
+        static void OKReveal(string scenario)
+        {
+            var f=Create(true);
+            var view=f.rig.gameObject.AddComponent<Hand3DOKView>();Call(view,"Awake");
+            var camera=new GameObject("Reveal camera").AddComponent<Camera>();camera.transform.position=new Vector3(0,100,0);
+            camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;camera.cullingMask=1<<29;
+            camera.orthographic=true;camera.orthographicSize=1;camera.nearClipPlane=.1f;camera.farClipPlane=20;
+            var data=camera.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();data.renderPostProcessing=false;
+            Set(view,"worldCamera",camera);Set(view,"active",true);Set(view,"weight",1f);
+            var anchor=new GameObject("OKOpeningAnchor").transform;anchor.SetParent(f.arm.Hand,false);
+            anchor.position=f.arm.ArmCamera.ViewportToWorldPoint(new Vector3(.5f,.5f,.5f));Set(view,"okOpeningAnchor",anchor);
+            var reveal=f.rig.gameObject.AddComponent<Hand3DOKReveal>();Set(reveal,"okView",view);Set(reveal,"worldCamera",camera);Set(reveal,"input",f.input);
+            Set(reveal,"apertureRadii",new Vector2(.12f,.09f));
+            Set(f.input,"initialized",true);var player=Get<UnityEngine.InputSystem.PlayerInput>(f.input,"playerInput");Set(player,"m_InputActive",true);
+            var registry=(System.Collections.IList)typeof(Hand3DOKReveal).GetField("Active",Flags).GetValue(null);registry.Add(reveal);
+            var quad=GameObject.CreatePrimitive(PrimitiveType.Quad);quad.name="Hidden drawing";quad.layer=29;quad.transform.position=camera.transform.position+Vector3.forward*3;quad.transform.localScale=Vector3.one*6;
+            var renderer=quad.GetComponent<Renderer>();var material=new Material(Shader.Find("Universal Render Pipeline/Unlit"));material.SetColor("_BaseColor",Color.red);renderer.sharedMaterial=material;
+            var content=quad.AddComponent<Hand3DOKRevealable>();Set(content,"renderers",new[]{renderer,renderer});Call(content,"RegisterRenderers");
+            RenderTexture texture=null;Texture2D pixels=null;
+            try
+            {
+                Check(content.RendererCount==1 && renderer.forceRenderingOff,"Content was not hidden or was registered twice");
+                Check(renderer.sharedMaterial==material,"Reveal replaced source material");
+                Check(reveal.TryGetAperture(camera,out Vector2 center,out Vector2 x,out Vector2 y),"Active aperture was rejected");
+                if(scenario.StartsWith("physics_"))
+                {
+                    Call(content,"OnDisable");Object.DestroyImmediate(quad.GetComponent<Collider>());
+                    var trigger=quad.AddComponent<BoxCollider>();trigger.size=new Vector3(1,1,.01f);trigger.isTrigger=true;
+                    Func<string,BoxCollider> make=name=>{var child=new GameObject(name);child.transform.SetParent(quad.transform,false);return child.AddComponent<BoxCollider>();};
+                    var physical=make("Physical A");physical.size=new Vector3(1,1,.1f);
+                    var physicalB=make("Physical B");physicalB.size=new Vector3(.5f,.5f,.1f);
+                    var initiallyDisabled=make("Intentionally disabled");initiallyDisabled.enabled=false;
+                    var unlisted=make("Unlisted collider");unlisted.transform.localPosition=Vector3.right*10;
+                    bool hiding=scenario=="physics_hide";
+                    var mode=hiding?Hand3DOKRevealable.RevealMode.HidePermanent:scenario=="physics_while"?Hand3DOKRevealable.RevealMode.WhileViewing:Hand3DOKRevealable.RevealMode.RevealPermanent;
+                    Set(content,"revealMode",mode);
+                    Set(content,"physicsVisibilityPolicy",scenario=="physics_keep"?Hand3DOKRevealable.PhysicsVisibilityPolicy.KeepOriginal:Hand3DOKRevealable.PhysicsVisibilityPolicy.FollowVisibility);
+                    Set(content,"physicalColliders",scenario=="physics_conflict"?new Collider[]{physical,physicalB,initiallyDisabled,physical,trigger}:new Collider[]{physical,physicalB,initiallyDisabled,physical});
+                    Set(content,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=trigger}});
+                    var logs=new List<string>();Application.LogCallback capture=(message,stack,type)=>{if(type==LogType.Warning)logs.Add(message);};Application.logMessageReceived+=capture;
+                    try{Call(content,"RegisterRenderers");}finally{Application.logMessageReceived-=capture;}
+                    bool keep=scenario=="physics_keep";
+                    Check(physical.enabled==(hiding||keep) && physicalB.enabled==(hiding||keep) && !initiallyDisabled.enabled,"Initial physical visibility policy failed");
+                    Check(trigger.enabled && trigger.isTrigger && unlisted.enabled,"Observation trigger or unlisted collider was changed");
+                    if(scenario=="physics_conflict")Check(content.HasObservationColliderConflict && logs.Any(m=>m.Contains("Observation Surfaces")),"Collider conflict was not diagnosed");
+                    Physics.SyncTransforms();
+                    Ray ray=camera.ViewportPointToRay(new Vector3(.5f,.5f,0));
+                    if(!hiding && !keep)Check(!Physics.Raycast(ray,10,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore),"Invisible physical object still blocked a solid ray");
+                    int events=0;Get<UnityEngine.Events.UnityEvent>(content,hiding?"onHidden":"onRevealed").AddListener(()=>{events++;Check(physical.enabled==(!hiding||keep),"Event ran before physical visibility was applied");});
+                    var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.transform.position=camera.transform.position+Vector3.forward*1.5f;wall.transform.localScale=new Vector3(10,10,.1f);
+                    Call(reveal,"UpdateObservation",1f);Check(!content.IsPermanentlyResolved,"Separate observation trigger ignored external wall");
+                    if(hiding||keep)
+                    {
+                        wall.transform.position=camera.transform.position+Vector3.forward*2.8f;wall.transform.localScale=new Vector3(10,10,.01f);
+                        Call(reveal,"UpdateObservation",1f);Check(!content.IsPermanentlyResolved,"Ignoring own hull skipped an external wall before observation surface");
+                    }
+                    Object.DestroyImmediate(wall);
+                    Call(reveal,"UpdateObservation",.5f);
+                    if(mode==Hand3DOKRevealable.RevealMode.WhileViewing)
+                    {
+                        Check(!content.IsPermanentlyResolved && !physical.enabled && !physicalB.enabled,"WhileViewing enabled solid collisions");
+                        Set(view,"active",false);Call(reveal,"UpdateObservation",1f);Set(view,"active",true);Call(reveal,"UpdateObservation",1f);Check(!physical.enabled,"Visor transition changed WhileViewing physics");
+                    }
+                    else
+                    {
+                        Check(content.IsPermanentlyResolved && events==1,"Observation failed with separated physical colliders");
+                        Check(physical.enabled==(!hiding||keep) && physicalB.enabled==(!hiding||keep) && !initiallyDisabled.enabled,"Resolved collision visibility failed");
+                        content.RestorePermanentState(false);Check(physical.enabled==(hiding||keep),"Restoring unresolved state did not update physics");
+                        content.RestorePermanentState(true);Check(physical.enabled==(!hiding||keep) && events==1,"Restoring resolved state repeated event or lost physics");
+                    }
+                    Call(content,"OnDisable");Check(physical.enabled && physicalB.enabled && !initiallyDisabled.enabled && trigger.enabled,"Technical collider state restore failed");
+                    Call(content,"RegisterRenderers");Check(physical.enabled==(keep || (mode==Hand3DOKRevealable.RevealMode.RevealPermanent && content.IsPermanentlyResolved)) && !initiallyDisabled.enabled,"Reactivation lost permanent collision state");
+                    if(scenario=="physics_conflict")
+                    {
+                        content.RestorePermanentState(false);Check(!physical.enabled,"Reverse-order conflict fixture did not hide physical collider");
+                        var originalScene=quad.scene;var otherScene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);
+                        var wrongScene=new GameObject("Other scene observation owner").AddComponent<Hand3DOKRevealable>();SceneManager.MoveGameObjectToScene(wrongScene.gameObject,otherScene);
+                        Set(wrongScene,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=physical}});
+                        try{Call(wrongScene,"RegisterRenderers");Check(!physical.enabled,"Cross-scene observation reference changed physical collider state");}
+                        finally{Call(wrongScene,"OnDisable");Object.DestroyImmediate(wrongScene.gameObject);SceneManager.SetActiveScene(originalScene);EditorSceneManager.CloseScene(otherScene,true);}
+                        var other=new GameObject("Late observation owner").AddComponent<Hand3DOKRevealable>();
+                        Set(other,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=physical}});
+                        try
+                        {
+                            Call(other,"RegisterRenderers");Check(physical.enabled,"Late observation registration did not protect its collider");
+                            content.RestorePermanentState(false);Check(physical.enabled,"An existing physical owner disabled another observation surface");
+                        }
+                        finally{Call(other,"OnDisable");Object.DestroyImmediate(other.gameObject);}
+                    }
+                    return;
+                }
+                if(scenario.StartsWith("extra_"))
+                {
+                    Set(content,"revealMode",Hand3DOKRevealable.RevealMode.RevealPermanent);content.RestorePermanentState(false);
+                    Call(reveal,"UpdateObservation",1f);Check(!content.IsPermanentlyResolved,"Missing observation surfaces resolved an object");
+                    Set(content,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=quad.GetComponent<Collider>()}});
+                    if(scenario=="extra_geometry")
+                    {
+                        var filter=quad.GetComponent<MeshFilter>();var collider=quad.GetComponent<MeshCollider>();var original=filter.sharedMesh;
+                        var ring=new Mesh();ring.vertices=new[]{new Vector3(-1,-1,0),new Vector3(-1,1,0),new Vector3(1,1,0),new Vector3(1,-1,0),new Vector3(-.5f,-.5f,0),new Vector3(-.5f,.5f,0),new Vector3(.5f,.5f,0),new Vector3(.5f,-.5f,0)};
+                        var triangles=new List<int>();for(int i=0;i<4;i++){int n=(i+1)%4;triangles.AddRange(new[]{i,n,4+n,i,4+n,4+i});}ring.triangles=triangles.ToArray();ring.RecalculateBounds();
+                        try
+                        {
+                            filter.sharedMesh=ring;collider.sharedMesh=ring;Call(reveal,"UpdateObservation",1f);
+                            Check(!content.IsPermanentlyResolved && content.ObservationProgress==0f,"Empty mesh hole was accepted using bounds instead of surface");
+                            filter.sharedMesh=original;collider.sharedMesh=original;renderer.enabled=false;Call(reveal,"UpdateObservation",1f);
+                            Check(!content.IsPermanentlyResolved,"Disabled renderer accumulated observation");renderer.enabled=true;
+                            var unsupported=new Material(material);unsupported.renderQueue=3000;renderer.sharedMaterial=unsupported;
+                            try{Call(reveal,"UpdateObservation",1f);Check(!content.IsPermanentlyResolved,"Unsupported invisible material resolved");}finally{renderer.sharedMaterial=material;Object.DestroyImmediate(unsupported);}
+                            Call(reveal,"UpdateObservation",.5f);Check(content.IsPermanentlyResolved,"Restored valid geometry did not resolve");
+                        }
+                        finally{filter.sharedMesh=original;collider.sharedMesh=original;Object.DestroyImmediate(ring);}
+                    }
+                    else
+                    {
+                        var hidden=GameObject.CreatePrimitive(PrimitiveType.Cube);hidden.layer=29;hidden.transform.position=camera.transform.position+Vector3.forward*4;
+                        var hiddenRenderer=hidden.GetComponent<Renderer>();hiddenRenderer.sharedMaterial=material;
+                        var hide=hidden.AddComponent<Hand3DOKRevealable>();Set(hide,"revealMode",Hand3DOKRevealable.RevealMode.HidePermanent);Set(hide,"renderers",new[]{hiddenRenderer});Set(hide,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=hiddenRenderer,collider=hidden.GetComponent<Collider>()}});Call(hide,"RegisterRenderers");
+                        var temporary=GameObject.CreatePrimitive(PrimitiveType.Cube);temporary.layer=29;temporary.transform.position=camera.transform.position+Vector3.forward*6;
+                        var temporaryRenderer=temporary.GetComponent<Renderer>();temporaryRenderer.sharedMaterial=material;var whileViewing=temporary.AddComponent<Hand3DOKRevealable>();Set(whileViewing,"renderers",new[]{temporaryRenderer});Call(whileViewing,"RegisterRenderers");
+                        int eventCount=0;Get<UnityEngine.Events.UnityEvent>(content,"onRevealed").AddListener(()=>eventCount++);Get<UnityEngine.Events.UnityEvent>(hide,"onHidden").AddListener(()=>eventCount++);
+                        try
+                        {
+                            Call(reveal,"UpdateObservation",.5f);Check(content.IsPermanentlyResolved && !hide.IsPermanentlyResolved,"Mixed modes ignored their independent visibility");
+                            quad.transform.position+=Vector3.right*100;Call(reveal,"UpdateObservation",.5f);
+                            Check(hide.IsPermanentlyResolved && hiddenRenderer.forceRenderingOff && !renderer.forceRenderingOff,"Mixed permanent states interfered");
+                            Check(!whileViewing.IsPermanentlyResolved && temporaryRenderer.forceRenderingOff && eventCount==2,"WhileViewing or events changed in mixed scene");
+                        }
+                        finally{Call(hide,"OnDisable");Call(whileViewing,"OnDisable");Object.DestroyImmediate(hidden);Object.DestroyImmediate(temporary);}
+                    }
+                    return;
+                }
+                if(scenario.StartsWith("permanent_"))
+                {
+                    bool hiding=scenario=="permanent_hide";
+                    Set(content,"revealMode",hiding?Hand3DOKRevealable.RevealMode.HidePermanent:Hand3DOKRevealable.RevealMode.RevealPermanent);
+                    Set(content,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=quad.GetComponent<Collider>()}});
+                    int revealed=0,hidden=0;Get<UnityEngine.Events.UnityEvent>(content,"onRevealed").AddListener(()=>revealed++);Get<UnityEngine.Events.UnityEvent>(content,"onHidden").AddListener(()=>hidden++);
+                    content.RestorePermanentState(false);Check(renderer.forceRenderingOff==!hiding && !content.IsPermanentlyResolved,"Permanent mode initial visibility incorrect");
+                    Call(reveal,"UpdateObservation",.25f);Check(content.ObservationProgress==.25f && !content.IsPermanentlyResolved,"Valid observation did not accumulate");
+                    var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.transform.position=camera.transform.position+Vector3.forward*2;wall.transform.localScale=new Vector3(10,10,.1f);
+                    Call(reveal,"UpdateObservation",1f);Check(!content.IsPermanentlyResolved && content.ObservationProgress==0f,"Occluded object accumulated time");Object.DestroyImmediate(wall);
+                    Call(reveal,"UpdateObservation",.25f);Set(f.input,"applicationPaused",true);Call(reveal,"UpdateObservation",1f);Check(content.ObservationProgress==.25f,"Pause accumulated/reset progress");Set(f.input,"applicationPaused",false);
+                    Set(player,"m_InputActive",false);Call(reveal,"UpdateObservation",1f);Check(content.ObservationProgress==.25f,"Map accumulated/reset progress");Set(player,"m_InputActive",true);
+                    Set(view,"active",false);Call(reveal,"UpdateObservation",1f);Check(content.ObservationProgress==0f,"Leaving visor did not reset continuous observation");Set(view,"active",true);
+                    quad.transform.position+=Vector3.right*100;Call(reveal,"UpdateObservation",1f);Check(!content.IsPermanentlyResolved && content.ObservationProgress==0f,"Object outside opening resolved");quad.transform.position-=Vector3.right*100;
+                    Call(reveal,"UpdateObservation",.25f);Call(reveal,"UpdateObservation",.25f);
+                    Check(content.IsPermanentlyResolved && renderer.forceRenderingOff==hiding,"Permanent resolution visibility incorrect");
+                    Check(revealed==(hiding?0:1) && hidden==(hiding?1:0),"Resolution event incorrect");
+                    for(int i=0;i<3;i++){Set(view,"active",false);Call(reveal,"UpdateObservation",1f);Set(view,"active",true);Call(reveal,"UpdateObservation",1f);}
+                    Check(renderer.forceRenderingOff==hiding && revealed+hidden==1,"Visor transition repeated an event or reverted permanent state");
+                    Check(quad.GetComponent<Collider>().enabled && renderer.enabled,"Resolution changed gameplay collider or renderer.enabled");
+                    Call(content,"OnDisable");Check(!renderer.forceRenderingOff && content.IsPermanentlyResolved,"Technical restore lost gameplay state or original visibility");Call(content,"RegisterRenderers");
+                    Check(renderer.forceRenderingOff==hiding && content.IsPermanentlyResolved,"Reactivation lost permanent state");
+                    content.RestorePermanentState(false);Check(!content.IsPermanentlyResolved && renderer.forceRenderingOff==!hiding,"State restoration failed");content.RestorePermanentState(true);Check(revealed+hidden==1,"Restoring saved state replayed events");
+                    var fresh=new GameObject("Fresh session state");var freshRenderer=fresh.AddComponent<MeshRenderer>();freshRenderer.sharedMaterial=material;
+                    var freshContent=fresh.AddComponent<Hand3DOKRevealable>();Set(freshContent,"revealMode",hiding?Hand3DOKRevealable.RevealMode.HidePermanent:Hand3DOKRevealable.RevealMode.RevealPermanent);Set(freshContent,"renderers",new[]{freshRenderer});Call(freshContent,"RegisterRenderers");
+                    Check(!freshContent.IsPermanentlyResolved && freshRenderer.forceRenderingOff==!hiding,"Fresh component inherited a previous session state");Call(freshContent,"OnDisable");Object.DestroyImmediate(fresh);
+                    return;
+                }
+                if(scenario=="state")
+                {
+                    Set(view,"active",false);Check(!reveal.TryGetAperture(camera,out _,out _,out _),"Exploration revealed content");
+                    Set(view,"active",true);Set(view,"weight",.5f);Check(!reveal.TryGetAperture(camera,out _,out _,out _),"Entry revealed content before final opening");
+                    Set(view,"weight",1f);Set(view,"exiting",true);Check(!reveal.TryGetAperture(camera,out _,out _,out _),"Exit did not hide content");Set(view,"exiting",false);
+                    Set(f.input,"applicationPaused",true);Check(!reveal.TryGetAperture(camera,out _,out _,out _),"Pause revealed content");Set(f.input,"applicationPaused",false);
+                    Set(player,"m_InputActive",false);Check(!reveal.TryGetAperture(camera,out _,out _,out _),"Map/inactive input revealed content");Set(player,"m_InputActive",true);
+                    Check(reveal.TryGetAperture(camera,out _,out _,out _),"Resume did not restore reveal");
+                    var other=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Additive);var otherCamera=new GameObject("Other camera").AddComponent<Camera>();SceneManager.MoveGameObjectToScene(otherCamera.gameObject,other);
+                    Check(!reveal.TryGetAperture(otherCamera,out _,out _,out _),"Other additive scene used reveal");return;
+                }
+                if(scenario=="multiple")
+                {
+                    var second=GameObject.CreatePrimitive(PrimitiveType.Cube);second.layer=29;
+                    var secondRenderer=second.GetComponent<Renderer>();secondRenderer.sharedMaterial=material;
+                    var secondContent=second.AddComponent<Hand3DOKRevealable>();Set(secondContent,"renderers",new[]{secondRenderer});Call(secondContent,"RegisterRenderers");
+                    var drawType=typeof(Hand3DOKRevealable).GetNestedType("Draw",Flags);
+                    var draws=(System.Collections.IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(drawType));
+                    var collect=typeof(Hand3DOKRevealable).GetMethod("Collect",Flags);
+                    try
+                    {
+                        collect.Invoke(null,new object[]{camera,draws});Check(draws.Count==2,"Multiple revealables were not collected");
+                        second.SetActive(false);collect.Invoke(null,new object[]{camera,draws});Check(draws.Count==1,"Disabled object remained drawable");
+                        second.SetActive(true);collect.Invoke(null,new object[]{camera,draws});Check(draws.Count==2,"Reactivated object was lost");
+                        Object.DestroyImmediate(second);collect.Invoke(null,new object[]{camera,draws});Check(draws.Count==1,"Destroyed object remained drawable");
+                    }
+                    finally { if(secondContent!=null)Call(secondContent,"OnDisable"); }
+                    return;
+                }
+                if(scenario=="projection")
+                {
+                    var image=Get<UnityEngine.UI.RawImage>(f.original,"armImage");image.uvRect=new Rect(.1f,.05f,.8f,.9f);Canvas.ForceUpdateCanvases();
+                    foreach(float aspect in new[]{4f/3f,16f/9f,21f/9f})
+                    {
+                        f.arm.ArmCamera.aspect=aspect;
+                        Check(reveal.TryGetAperture(camera,out center,out x,out y),"Aspect/UV projection failed");
+                        Check(view.TryGetCalibrationProjection(out Vector2 screen,out _,out _) && Vector2.Distance(center,(Vector2)camera.ScreenToViewportPoint(screen))<.0001f,"Aperture ignored actual arm projection");
+                        camera.transform.Rotate(0,15,0);Check(reveal.TryGetAperture(camera,out Vector2 rotated,out _,out _) && Vector2.Distance(center,rotated)<.0001f,"World rotation moved aperture");
+                    }
+                    return;
+                }
+                if(scenario=="restoration")
+                {
+                    for(int i=0;i<5;i++){Call(content,"OnDisable");Check(!renderer.forceRenderingOff,"Visibility was not restored");Call(content,"RegisterRenderers");Check(content.RendererCount==1 && renderer.forceRenderingOff,"Repeated enabling leaked state");}
+                    Call(content,"OnDisable");renderer.forceRenderingOff=true;Call(content,"RegisterRenderers");Call(content,"OnDisable");Check(renderer.forceRenderingOff,"Original hidden state was lost");return;
+                }
+                int width=scenario=="render_wide"?192:96,height=128;
+                texture=new RenderTexture(width,height,24);texture.Create();camera.targetTexture=texture;
+                var display=new GameObject("World display",typeof(RectTransform),typeof(CanvasRenderer),typeof(UnityEngine.UI.RawImage)).GetComponent<UnityEngine.UI.RawImage>();
+                var armImage=Get<UnityEngine.UI.RawImage>(f.original,"armImage");display.transform.SetParent(armImage.transform.parent,false);
+                display.rectTransform.anchorMin=Vector2.zero;display.rectTransform.anchorMax=Vector2.one;display.rectTransform.offsetMin=display.rectTransform.offsetMax=Vector2.zero;display.texture=texture;
+                Set(reveal,"worldDisplay",display);Canvas.ForceUpdateCanvases();
+                var rendererData=AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
+                var feature=ScriptableObject.CreateInstance<Hand3DOKRevealFeature>();feature.Create();rendererData.rendererFeatures.Add(feature);rendererData.SetDirty();
+                try
+                {
+                    pixels=new Texture2D(width,height,TextureFormat.RGBA32,false,true);
+                    Func<Color> render=()=>
+                    {
+                        UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera,new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest{destination=texture});
+                        var previous=RenderTexture.active;RenderTexture.active=texture;pixels.ReadPixels(new Rect(0,0,width,height),0,0);pixels.Apply();RenderTexture.active=previous;
+                        return pixels.GetPixel(width/2,height/2);
+                    };
+                    Set(view,"active",false);Color normal=render();Check(normal.r<.1f,"Content visible outside OK View");Set(view,"active",true);
+                    Color seen=render();Check(seen.r>.7f && seen.g<.1f,"Original hidden material not revealed at aperture centre: "+seen);
+                    Check(pixels.GetPixel(2,2).r<.1f,"Content escaped aperture");
+                    Check(reveal.TryGetAperture(camera,out Vector2 maskCenter,out Vector2 maskX,out _),"Rendered aperture unavailable");
+                    int insideX=Mathf.RoundToInt((maskCenter.x+maskX.x*.5f)*width),outsideX=Mathf.RoundToInt((maskCenter.x+maskX.x*1.3f)*width);
+                    Check(pixels.GetPixel(insideX,height/2).r>.7f && pixels.GetPixel(outsideX,height/2).r<.1f,"Ellipse boundary did not clip the original geometry");
+                    Vector3 objectPosition=quad.transform.position;camera.transform.Rotate(0,65,0);
+                    Check(render().r<.1f && quad.transform.position==objectPosition,"Reveal followed the camera instead of remaining in the world");
+                    camera.transform.rotation=Quaternion.identity;Check(render().r>.7f,"Camera return lost the world object");
+                    Set(f.input,"applicationPaused",true);Check(render().r<.1f,"Paused rendering retained the reveal");Set(f.input,"applicationPaused",false);
+                    Set(player,"m_InputActive",false);Check(render().r<.1f,"Inactive map input retained the reveal");Set(player,"m_InputActive",true);Check(render().r>.7f,"Resumed rendering lost the reveal");
+                    var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.layer=29;wall.transform.position=camera.transform.position+Vector3.forward*2;wall.transform.localScale=new Vector3(.2f,.2f,.1f);
+                    var wallMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));wallMaterial.SetColor("_BaseColor",Color.blue);wall.GetComponent<Renderer>().sharedMaterial=wallMaterial;
+                    try{Color blocked=render();Check(blocked.r<.1f && blocked.b>.7f,"Reveal drew through an opaque wall: "+blocked);}finally{Object.DestroyImmediate(wall);Object.DestroyImmediate(wallMaterial);}
+                    quad.transform.position+=Vector3.right*10;Check(render().r<.1f,"Out-of-aperture content remained visible");quad.transform.position-=Vector3.right*10;
+                    for(int i=0;i<3;i++){Set(view,"active",false);Check(render().r<.1f,"Exit retained hidden content");Set(view,"active",true);Check(render().r>.7f,"Reentry failed");}
+                    Set(content,"revealMode",Hand3DOKRevealable.RevealMode.RevealPermanent);
+                    Set(content,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=quad.GetComponent<Collider>()}});
+                    content.RestorePermanentState(false);Call(reveal,"UpdateObservation",.5f);Check(content.IsPermanentlyResolved,"GPU fixture did not resolve reveal");
+                    Set(view,"active",false);Check(render().r>.7f && pixels.GetPixel(2,2).r>.7f,"Permanent reveal was still restricted to aperture");
+                    Set(content,"revealMode",Hand3DOKRevealable.RevealMode.HidePermanent);content.RestorePermanentState(false);
+                    Check(render().r>.7f,"HidePermanent did not start normally visible");Set(view,"active",true);Call(reveal,"UpdateObservation",.5f);
+                    Check(content.IsPermanentlyResolved && render().r<.1f,"Permanent hidden content was still rendered inside aperture");
+                    Set(view,"active",false);Check(render().r<.1f,"Permanent hide reappeared on exit");Set(view,"active",true);Check(render().r<.1f,"Permanent hide reappeared on reentry");
+                }
+                finally{rendererData.rendererFeatures.Remove(feature);rendererData.SetDirty();feature.Dispose();Object.DestroyImmediate(feature);}
+            }
+            finally
+            {
+                registry.Remove(reveal);Call(content,"OnDisable");Set(view,"active",false);Set(f.input,"initialized",false);
+                if(pixels!=null)Object.DestroyImmediate(pixels);if(texture!=null){texture.Release();Object.DestroyImmediate(texture);}Object.DestroyImmediate(material);
+            }
+        }
+        static void OKRestore(bool universal,bool mouse,string scenario)
+        {
+            var f=Create(universal);Mask(f,3);
+            var input=f.input;var starter=Get<StarterAssets.StarterAssetsInputs>(input,"starterInputs");
+            var player=Get<UnityEngine.InputSystem.PlayerInput>(input,"playerInput");
+            var device=mouse?(UnityEngine.InputSystem.InputDevice)UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>():UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Gamepad>();
+            var arm=new UnityEngine.InputSystem.InputAction("Physical arm",UnityEngine.InputSystem.InputActionType.Button,
+                mouse?"<Mouse>/rightButton":"<Gamepad>/rightTrigger");
+            var gameplay=Get<UnityEngine.InputSystem.InputAction[]>(input,"blockedGameplay");
+            var view=f.rig.gameObject.AddComponent<Hand3DOKView>();Call(view,"Awake");
+            Set(input,"okView",view);Set(f.arm,"okView",view);Set(f.rig,"okView",view);
+            var camera=new GameObject("Restore world camera").AddComponent<Camera>();Set(view,"worldCamera",camera);
+            var definition=ScriptableObject.CreateInstance<Hand3DOKViewAction>();
+            Set(f.actions,"bindings",new[]{new Hand3DPoseActions.Binding{gesture=(FlexedFingers)3,actions=new Hand3DGestureAction[]{definition}}});
+            Action<bool> physical=held=>
+            {
+                // Editor-mode fixture: change the device control state directly, without
+                // depending on the player loop's event routing while outside Play.
+                if(mouse)UnityEngine.InputSystem.LowLevel.InputState.Change(device,
+                    new UnityEngine.InputSystem.LowLevel.MouseState().WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Right,held));
+                else UnityEngine.InputSystem.LowLevel.InputState.Change(((UnityEngine.InputSystem.Gamepad)device).rightTrigger,held?1f:0f);
+                Check(arm.IsPressed()==held,"Physical arm fixture did not update its action");
+            };
+            try
+            {
+                for(int i=0;i<gameplay.Length;i++){gameplay[i]=new UnityEngine.InputSystem.InputAction("Restore gameplay "+i,UnityEngine.InputSystem.InputActionType.Value);gameplay[i].Enable();}
+                Set(input,"armMode",arm);Set(input,"initialized",true);Set(player,"m_InputActive",true);arm.Enable();physical(true);
+                starter.cursorInputForLook=true;Call(input,"SetGameplayBlocked",true);
+                Check(f.actions.TryExecute(mouse?Hand3DActionInput.Mouse:Hand3DActionInput.Gamepad),"Restore fixture entry rejected");
+                Call(view,"Tick",1f,true);Call(f.arm,"UpdateMovement",.016f);Call(f.rig,"UpdateRig",.016f);
+                Check(view.Weight==1f && starter.cursorInputForLook && !input.IsArmModeActive,"Viewer did not free camera");
+                if(scenario=="released" || scenario=="late_press")physical(false);
+                if(scenario=="pause")
+                {
+                    float weight=view.Weight;Call(view,"Tick",1f,false);Check(view.Weight==weight,"Pause advanced presentation");
+                    Set(input,"waitForRelease",true);Call(view,"Tick",.01f,true);
+                }
+                Call(input,"ProcessOKViewInput",false,false);Call(input,"ProcessOKViewInput",true,true);
+                Check(view.IsExiting,"Second action did not exit");
+                Call(view,"Tick",.05f,true);Check(!input.IsArmModeActive,"Control restored before transition ended");
+                if(scenario=="late_press")physical(true);
+                if(scenario=="handedit"){f.arm.ToggleMode();Call(f.arm,"UpdateMovement",1f);}
+                starter.LookInput(new Vector2(4,7));
+                Call(view,"Tick",1f,true);
+                bool expected=scenario!="released" && scenario!="handedit";
+                Check(!view.IsPresenting && input.IsArmModeActive==expected && !Get<bool>(input,"waitForRelease"),
+                    $"Exit ignored current physical arm state: expected={expected}, arm={input.IsArmModeActive}, physical={input.IsArmButtonHeld}, inputEnabled={input.isActiveAndEnabled}, playerEnabled={player.isActiveAndEnabled}, playerActive={player.inputIsActive}, initialized={Get<bool>(input,"initialized")}, focus={Get<bool>(input,"hasFocus")}, paused={Get<bool>(input,"applicationPaused")}, scale={Time.timeScale}, editing={f.arm.Modes.IsEditing}, transition={f.arm.Modes.IsTransitioning}");
+                Check(Get<bool>(input,"gameplayBlocked")==expected && starter.cursorInputForLook==!expected,"Look ownership incorrect on exit");
+                Check(gameplay.All(a=>a.enabled==!expected),"Gameplay action block not restored synchronously");
+                if(expected)
+                {
+                    Check(starter.look==Vector2.zero && Get<bool>(f.arm,"controlling"),"Camera delta leaked or arm movement was not restored");
+                    Vector2 before=Get<Vector2>(f.arm,"targetScreenPosition");f.arm.MoveHand(new Vector2(10,6),true);
+                    Check(Get<Vector2>(f.arm,"targetScreenPosition")!=before,"Arm did not accept movement after exit");
+                }
+                if(scenario=="release_after")
+                {physical(false);Check(!input.IsArmButtonHeld,"Release not observed");Call(input,"EndArmMode");Call(input,"SetGameplayBlocked",false);Check(!input.IsArmModeActive && starter.cursorInputForLook,"Release failed to restore Look");}
+                if(scenario=="rapid")
+                {
+                    Check(Get<bool>(input,"okViewWaitForActionRelease"),"Action release protection was lost");
+                    Call(input,"ProcessOKViewInput",true,true);Check(!view.IsPresenting,"Held action reentered viewer");
+                }
+            }
+            finally
+            {
+                view.StopImmediately();Call(input,"EndArmMode");Call(input,"SetGameplayBlocked",false);Set(input,"initialized",false);
+                foreach(var a in gameplay)a.Dispose();arm.Dispose();UnityEngine.InputSystem.InputSystem.RemoveDevice(device);Object.DestroyImmediate(definition);
             }
         }
         static void OKCalibration(Fixture f,Hand3DOKView view,Camera world,string scenario)

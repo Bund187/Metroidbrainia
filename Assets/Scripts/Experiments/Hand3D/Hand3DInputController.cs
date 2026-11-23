@@ -212,7 +212,8 @@ namespace Metroidbrainia.Hand3DExperiment
                     armMovement.MoveHand(integrated, mouse);
             }
             // Deliberately independent of ArmMode. R3 remains a separate button from right-stick axes.
-            if (action.WasPressedThisFrame())
+            if (!action.IsPressed()) okViewWaitForActionRelease = false;
+            if (action.WasPressedThisFrame() && !okViewWaitForActionRelease)
                 poseActions.TryExecute(action.activeControl?.device is Mouse?Hand3DActionInput.Mouse:action.activeControl?.device is Gamepad?Hand3DActionInput.Gamepad:Hand3DActionInput.Unspecified);
         }
 
@@ -235,7 +236,12 @@ namespace Metroidbrainia.Hand3DExperiment
         internal void EndOKViewControls()
         {
             okViewWaitForActionRelease = true;
-            waitForRelease = true;
+            waitForRelease = false;
+            // Resume a continuously held arm button before Starter Assets' camera update,
+            // rather than waiting for another press (or leaving one frame of Look enabled).
+            if (isActiveAndEnabled && CanProcessGameplay && IsArmButtonHeld && armMovement != null
+                && !armMovement.Modes.IsEditing && !armMovement.Modes.IsTransitioning)
+                BeginArmMode();
             // Look/Move already belong to Starter Assets. Clearing them here can
             // swallow a held key/stick until its action value changes again.
         }
