@@ -116,8 +116,10 @@ namespace Metroidbrainia
                 foreach(bool mouse in new[]{false,true})
                     foreach(string scenario in new[]{"held","released","late_press","pause","handedit","rapid","release_after"})
                     {bool u=universal,m=mouse;string test=scenario;Case("ok_restore_"+test+"_"+m+"_"+u,()=>OKRestore(u,m,test));}
-            foreach(string scenario in new[]{"state","projection","multiple","render_wide","render_tall","restoration","permanent_reveal","permanent_hide","extra_geometry","extra_mixed","physics_while","physics_reveal","physics_hide","physics_keep","physics_conflict"})
+            foreach(string scenario in new[]{"state","projection","multiple","render_wide","render_tall","restoration","permanent_reveal","permanent_hide","extra_geometry","extra_mixed","physics_while","physics_reveal","physics_hide","physics_keep","physics_conflict","diagnostic_capsule_reveal","diagnostic_capsule_hide","diagnostic_capsule_perspective","diagnostic_filters"})
             { string test=scenario;Case("ok_reveal_"+test,()=>OKReveal(test)); }
+            Case("bathtub_sequence",()=>BathtubPuzzle(false));
+            Case("bathtub_save_restore",()=>BathtubPuzzle(true));
             foreach(bool universal in new[]{false,true})
                 foreach(string scenario in new[]{"mouse","gamepad","wrong_pose","handedit","occupied","pause","disable","cancel","presentation","rapid","cinemachine","configuration","controls","compatibility","calibration_anchor","calibration_layout","calibration_clipped","calibration_persistence"})
                 {bool u=universal;string test=scenario;Case("ok_view_"+test+"_"+u,()=>OKView(u,test));}
@@ -370,6 +372,72 @@ namespace Metroidbrainia
                 if(gameplayFixture!=null)foreach(var gameplay in gameplayFixture)gameplay.Dispose();
             }
         }
+        static void BathtubPuzzle(bool saving)
+        {
+            var room=new GameObject("BathRoom_Room outside bathtub");var roomCollider=room.AddComponent<BoxCollider>();
+            var root=new GameObject("BathroomBathtub");root.transform.localPosition=new Vector3(3,4,5);
+            Func<string,GameObject> child=name=>{var go=new GameObject(name);go.transform.SetParent(root.transform,false);return go;};
+            var plug=child("BathPlug").transform;plug.localPosition=new Vector3(4,1,5);
+            var plugRenderer=plug.gameObject.AddComponent<MeshRenderer>();var plugPhysical=plug.gameObject.AddComponent<BoxCollider>();
+            var plugReveal=plug.gameObject.AddComponent<Hand3DOKRevealable>();Set(plugReveal,"revealMode",Hand3DOKRevealable.RevealMode.RevealPermanent);
+            Set(plugReveal,"renderers",new[]{plugRenderer});Set(plugReveal,"physicsVisibilityPolicy",Hand3DOKRevealable.PhysicsVisibilityPolicy.FollowVisibility);Set(plugReveal,"physicalColliders",new Collider[]{plugPhysical});Call(plugReveal,"RegisterRenderers");
+            var water=child("Water_surface").transform;water.localPosition=new Vector3(6,2,7);water.localScale=new Vector3(2,3,4);
+            var first=child("WaterStream").AddComponent<ParticleSystem>();var second=child("WaterStream (1)").AddComponent<ParticleSystem>();first.Play();second.Play();
+            var body=root.AddComponent<BoxCollider>();var disabled=child("Initially disabled").AddComponent<BoxCollider>();disabled.enabled=false;
+            var excluded=child("Explicit collider exception").AddComponent<BoxCollider>();
+            var puzzle=root.AddComponent<BathtubPuzzleController>();Set(puzzle,"bathPlug",plug);Set(puzzle,"waterSurface",water);Set(puzzle,"firstWaterStream",first);Set(puzzle,"secondWaterStream",second);
+            Set(puzzle,"plugTargetLocalY",.8f);Set(puzzle,"waterTargetLocalY",2.5f);Set(puzzle,"plugMoveDuration",1f);Set(puzzle,"waterRiseDuration",1f);Set(puzzle,"sinkDuration",1f);Set(puzzle,"finalMoveDuration",1f);Set(puzzle,"sinkDelay",.1f);Set(puzzle,"excludedColliders",new Collider[]{excluded});
+            Call(puzzle,"Awake");Call(puzzle,"Start");int completions=0;puzzle.OnCompleted.AddListener(()=>completions++);
+            int revealEvents=0;Get<UnityEngine.Events.UnityEvent>(plugReveal,"onRevealed").AddListener(()=>revealEvents++);
+            Vector3 initialRoot=root.transform.localPosition,initialPlug=plug.localPosition,initialWater=water.localPosition,scale=water.localScale;
+            var rotation=water.localRotation;SaveGameController save=null;GameObject saveOwner=null;string directory=null;
+            try
+            {
+                if(saving)
+                {
+                    directory=Path.Combine(Directory.GetCurrentDirectory(),"BathtubSaveTest-"+RunId());
+                    saveOwner=new GameObject("Isolated save fixture");save=saveOwner.AddComponent<SaveGameController>();
+                    Set(save,"journalState",saveOwner.AddComponent<MapJournalState>());Set(save,"bellPuzzle",saveOwner.AddComponent<BellSequencePuzzle>());
+                    var light=saveOwner.AddComponent<LightSwitchInteractable>();Set(light,"switchTransform",saveOwner.transform);Call(light,"Awake");Set(save,"studioSwitch",light);
+                    Set(save,"bathtubPuzzle",puzzle);Set(save,"service",new SaveGameService(directory));Set(save,"sessionActive",true);Call(save,"Subscribe");
+                    save.SaveNow();Check(!new SaveGameService(directory).Load().world.bathtubPuzzleCompleted,"Idle puzzle saved as completed");
+                }
+                puzzle.StartSequence();Call(puzzle,"Tick",.5f);Check(Mathf.Abs(plug.localPosition.y-.9f)<.0001f && plug.localPosition.x==initialPlug.x && plug.localPosition.z==initialPlug.z,"Plug did not move only local Y smoothly");
+                puzzle.StartSequence();Call(puzzle,"Tick",0f);Check(Mathf.Abs(plug.localPosition.y-.9f)<.0001f,"Pause advanced sequence");Call(puzzle,"Tick",.5f);
+                Check(plug.localPosition==new Vector3(4,.8f,5) && !first.isEmitting && second.isEmitting,"Plug completion did not stop only first stream");
+                Call(puzzle,"Tick",.5f);Check(water.localPosition==new Vector3(6,2.25f,7) && water.localScale==scale && water.localRotation==rotation,"Water changed X/Z, scale or rotation");
+                if(saving){save.SaveNow();Check(!new SaveGameService(directory).Load().world.bathtubPuzzleCompleted,"Intermediate animation was saved as completed");}
+                Call(puzzle,"Tick",.5f);Check(water.localPosition==new Vector3(6,2.5f,7) && !second.isEmitting && body.enabled,"Water completion/stream/delay incorrect");
+                Call(puzzle,"Tick",.05f);Check(body.enabled,"Colliders disabled before configured delay");Call(puzzle,"Tick",.05f);
+                Check(!body.enabled && !disabled.enabled && excluded.enabled && roomCollider.enabled,"Sink collider scope/exclusion failed");
+                Call(puzzle,"Tick",.5f);Check(root.transform.localPosition==new Vector3(3,3,5),"Sink changed axes other than Y");Call(puzzle,"Tick",.5f);
+                Check(root.transform.localPosition==new Vector3(3,2,5),"Z moved before sink completed");Call(puzzle,"Tick",.5f);
+                Check(root.transform.localPosition==new Vector3(3,2,3.5f),"Final move failed to hold Y and change only negative Z");Call(puzzle,"Tick",.5f);
+                Check(puzzle.IsCompleted && completions==1 && root.transform.localPosition==new Vector3(3,2,2),"Completion state/event/final pose incorrect");
+                puzzle.StartSequence();Call(puzzle,"Tick",10f);Check(completions==1,"Completed puzzle restarted");
+                if(saving)
+                {
+                    Check(Get<bool>(save,"dirty"),"Puzzle completion did not request coalesced autosave");Call(save,"LateUpdate");
+                    var loaded=new SaveGameService(directory).Load();Check(loaded.world.bathtubPuzzleCompleted && !Get<bool>(save,"dirty"),"Autosave did not persist completion");
+                    string text=File.ReadAllText(new SaveGameService(directory).SavePath);
+                    puzzle.RestoreCompletedState(loaded.world.bathtubPuzzleCompleted);Check(!Get<bool>(save,"dirty") && text==File.ReadAllText(new SaveGameService(directory).SavePath),"Silent restore triggered autosave");
+                    var old=JsonUtility.FromJson<SaveGameData>("{\"version\":1,\"map\":{\"rooms\":[],\"discoveries\":[]},\"world\":{\"bellPuzzleSolved\":false,\"studioSwitchOn\":false}}");
+                    Check(SaveGameService.Validate(old,out _) && !old.world.bathtubPuzzleCompleted,"Existing saves without bathtub flag became incompatible");
+                }
+                puzzle.RestoreCompletedState(true);puzzle.RestoreCompletedState(true);
+                Check(plugReveal.IsPermanentlyResolved && !plugPhysical.enabled && revealEvents==0,"Completed restore replayed reveal or re-enabled plug physics");
+                Check(root.transform.localPosition==new Vector3(3,2,2) && water.localPosition==new Vector3(6,2.5f,7) && plug.localPosition==new Vector3(4,.8f,5),"Restore rebased initial coordinates or missed final state");
+                Check(!first.isPlaying && !second.isPlaying && first.particleCount==0 && second.particleCount==0 && completions==1,"Restore replayed particles/events");
+                puzzle.RestoreCompletedState(false);Check(!puzzle.IsCompleted && root.transform.localPosition==initialRoot && plug.localPosition==initialPlug && water.localPosition==initialWater,"Initial state restore failed");
+                Check(!plugReveal.IsPermanentlyResolved && !plugPhysical.enabled && revealEvents==0,"Initial restore did not silently rearm original OK reveal");
+                Check(body.enabled && !disabled.enabled && excluded.enabled && first.isPlaying && second.isPlaying && water.localScale==scale && roomCollider.enabled,"New-game physics/streams/scales or external room changed");
+            }
+            finally
+            {
+                if(save!=null){Call(save,"OnDisable");Set(save,"sessionActive",false);}if(saveOwner!=null)Object.DestroyImmediate(saveOwner);
+                Call(plugReveal,"OnDisable");Object.DestroyImmediate(root);Object.DestroyImmediate(room);
+            }
+        }
         static void OKReveal(string scenario)
         {
             var f=Create(true);
@@ -394,6 +462,44 @@ namespace Metroidbrainia
                 Check(content.RendererCount==1 && renderer.forceRenderingOff,"Content was not hidden or was registered twice");
                 Check(renderer.sharedMaterial==material,"Reveal replaced source material");
                 Check(reveal.TryGetAperture(camera,out Vector2 center,out Vector2 x,out Vector2 y),"Active aperture was rejected");
+                if(scenario.StartsWith("diagnostic_"))
+                {
+                    if(scenario.EndsWith("perspective")){camera.orthographic=false;camera.fieldOfView=60f;}
+                    Call(content,"OnDisable");Object.DestroyImmediate(quad.GetComponent<Collider>());
+                    quad.transform.localScale=new Vector3(.092545964f,.010901919f,.092545964f);quad.transform.rotation=Quaternion.Euler(0,90,0);
+                    quad.transform.position=camera.transform.position+new Vector3(.07f,.035f,3);
+                    var solid=quad.AddComponent<CapsuleCollider>();solid.radius=.5f;solid.height=2;
+                    var child=new GameObject("Small observation capsule");child.transform.SetParent(quad.transform,false);
+                    var trigger=child.AddComponent<CapsuleCollider>();trigger.radius=.5f;trigger.height=2;trigger.isTrigger=true;
+                    bool hiding=scenario.EndsWith("hide");
+                    Set(content,"revealMode",hiding?Hand3DOKRevealable.RevealMode.HidePermanent:Hand3DOKRevealable.RevealMode.RevealPermanent);
+                    Set(content,"physicsVisibilityPolicy",Hand3DOKRevealable.PhysicsVisibilityPolicy.FollowVisibility);
+                    Set(content,"physicalColliders",new Collider[]{solid});
+                    Set(content,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=trigger}});
+                    Set(content,"debugObservation",true);Call(content,"RegisterRenderers");
+                    Call(reveal,"UpdateObservation",.25f);
+                    Check(content.ObservationProgress==.25f && trigger.enabled && trigger.isTrigger,"Small nonuniform capsule trigger failed to accumulate observation");
+                    Check(content.ObservationDebugSummary.Contains("center ray attempted=True") && content.DebugObservationTarget==trigger,"Centre ray diagnostic missing");
+                    var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.name="Diagnostic wall";wall.transform.position=camera.transform.position+Vector3.forward*1.5f;wall.transform.localScale=new Vector3(10,10,.1f);
+                    Call(reveal,"UpdateObservation",1f);Check(content.ObservationProgress==0f && !content.IsPermanentlyResolved && content.DebugObservationBlocker==wall.GetComponent<Collider>(),"Small object wall rejection was not diagnosed");
+                    Check(content.ObservationDebugSummary.Contains("Obstacle"),"Blocker reason overwritten by sampled ray misses");Object.DestroyImmediate(wall);
+                    if(scenario=="diagnostic_filters")
+                    {
+                        trigger.enabled=false;Call(reveal,"UpdateObservation",.25f);Check(content.ObservationDebugSummary.Contains("collider disabled"),"Disabled trigger rejection missing");trigger.enabled=true;
+                        renderer.enabled=false;Call(reveal,"UpdateObservation",.25f);Check(content.ObservationDebugSummary.Contains("renderer disabled/inactive"),"Disabled renderer rejection missing");renderer.enabled=true;
+                        int mask=camera.cullingMask;camera.cullingMask=0;Call(reveal,"UpdateObservation",.25f);Check(content.ObservationDebugSummary.Contains("layer excluded"),"Camera mask rejection missing");camera.cullingMask=mask;
+                        material.renderQueue=3000;Call(reveal,"UpdateObservation",.25f);Check(content.ObservationDebugSummary.Contains("material incompatible"),"Material rejection missing");material.renderQueue=2000;
+                        Set(view,"active",false);Call(reveal,"UpdateObservation",.25f);Check(content.ObservationDebugSummary.Contains("visor not active"),"Inactive visor rejection missing");Set(view,"active",true);
+                        Set(view,"okOpeningAnchor",null);Call(reveal,"UpdateObservation",.25f);Check(content.ObservationDebugSummary.Contains("Missing OKOpeningAnchor"),"Missing anchor rejection missing");Set(view,"okOpeningAnchor",anchor);
+                        Set(player,"m_InputActive",false);Call(reveal,"UpdateObservation",1f);Check(content.ObservationDebugSummary.Contains("suspended"),"Pause/map suspension diagnostic missing");Set(player,"m_InputActive",true);
+                    }
+                    Call(reveal,"UpdateObservation",.25f);Check(content.ObservationProgress==.25f,"Observation did not resume after diagnostic rejection");
+                    Check(content.DebugObservationBlocker==null,"Successful observation retained a stale blocker reference");
+                    content.RestorePermanentState(false);Set(content,"debugObservation",false);Call(reveal,"UpdateObservation",.25f);
+                    Check(content.ObservationProgress==.25f && content.ObservationDebugSummary.Contains("disabled"),"Disabling diagnostics changed observation");
+                    Call(reveal,"UpdateObservation",.25f);Check(content.IsPermanentlyResolved && solid.enabled==!hiding,"Capsule observation did not resolve with original collision policy");
+                    return;
+                }
                 if(scenario.StartsWith("physics_"))
                 {
                     Call(content,"OnDisable");Object.DestroyImmediate(quad.GetComponent<Collider>());

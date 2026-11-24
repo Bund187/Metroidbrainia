@@ -13,6 +13,8 @@ namespace Metroidbrainia
         [SerializeField] private MapJournalState journalState;
         [SerializeField] private BellSequencePuzzle bellPuzzle;
         [SerializeField] private LightSwitchInteractable studioSwitch;
+        [Tooltip("Optional. Assign BathroomBathtub's puzzle controller to persist its completed state.")]
+        [SerializeField] private BathtubPuzzleController bathtubPuzzle;
         [Tooltip("Optional: derived from the Studio switch, never stored as separate progress.")]
         [SerializeField] private GameObject studioBlueprintTrigger;
         [Tooltip("Optional: enables Blueprint observation from the restored Studio switch without firing gameplay events.")]
@@ -65,6 +67,7 @@ namespace Metroidbrainia
                 }
                 bellPuzzle.RestoreSolvedState(data.world.bellPuzzleSolved);
                 studioSwitch.RestoreState(data.world.studioSwitchOn);
+                if (bathtubPuzzle != null) bathtubPuzzle.RestoreCompletedState(data.world.bathtubPuzzleCompleted);
             }
             ApplyBlueprintTriggerState();
             sessionActive = true;
@@ -124,7 +127,8 @@ namespace Metroidbrainia
             {
                 version = SaveGameData.CurrentVersion,
                 map = journalState.CaptureProgress(),
-                world = new WorldProgressData { bellPuzzleSolved = bellPuzzle.IsSolved, studioSwitchOn = studioSwitch.IsOn }
+                world = new WorldProgressData { bellPuzzleSolved = bellPuzzle.IsSolved, studioSwitchOn = studioSwitch.IsOn,
+                    bathtubPuzzleCompleted = bathtubPuzzle != null && bathtubPuzzle.IsCompleted }
             };
             if (!SaveGameService.Validate(data, out string error))
             {
@@ -171,6 +175,7 @@ namespace Metroidbrainia
             journalState.DiscoveryResolutionChanged += OnResolutionChanged;
             journalState.RoomVariantChanged += OnVariantChanged;
             bellPuzzle.OnSolved.AddListener(OnPuzzleSolved);
+            if (bathtubPuzzle != null) bathtubPuzzle.OnCompleted.AddListener(OnPuzzleSolved);
             studioSwitch.OnTurnedOn.AddListener(OnStudioSwitchChanged);
             studioSwitch.OnTurnedOff.AddListener(OnStudioSwitchChanged);
             subscribed = true;
@@ -194,6 +199,7 @@ namespace Metroidbrainia
                 journalState.RoomVariantChanged -= OnVariantChanged;
             }
             if (bellPuzzle != null) bellPuzzle.OnSolved.RemoveListener(OnPuzzleSolved);
+            if (bathtubPuzzle != null) bathtubPuzzle.OnCompleted.RemoveListener(OnPuzzleSolved);
             if (studioSwitch != null)
             {
                 studioSwitch.OnTurnedOn.RemoveListener(OnStudioSwitchChanged);

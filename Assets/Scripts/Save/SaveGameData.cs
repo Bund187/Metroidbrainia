@@ -43,5 +43,6 @@ namespace Metroidbrainia
     {
         public bool bellPuzzleSolved;
         public bool studioSwitchOn;
+        public bool bathtubPuzzleCompleted;
     }
 }

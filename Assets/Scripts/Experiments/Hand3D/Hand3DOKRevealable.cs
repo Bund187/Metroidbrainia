@@ -27,6 +27,43 @@ namespace Metroidbrainia.Hand3DExperiment
         private float observationProgress;
         public bool IsPermanentlyResolved => permanentlyResolved;
         public float ObservationProgress => observationProgress;
+        [Header("Diagnostics")]
+        [SerializeField] private bool debugObservation;
+        public bool DebugObservationEnabled => debugObservation;
+        public Collider DebugObservationTarget => diagnosticTarget;
+        public Collider DebugObservationBlocker => diagnosticBlocker;
+        private string observationDiagnostic = "No observation update received.";
+        private Collider diagnosticTarget, diagnosticBlocker;
+        private Renderer diagnosticRenderer;
+        private Ray diagnosticRay;
+        private Ray diagnosticCenterRay;
+        private float diagnosticLastUpdate = -1f;
+        private float diagnosticNear, diagnosticFar;
+        private int diagnosticCameraMask;
+        private Vector3 diagnosticProjection;
+        private float diagnosticSurfaceDistance, diagnosticBlockerDistance;
+        private int diagnosticRays, diagnosticHits;
+        private bool diagnosticCenterInside, diagnosticCenterAttempted;
+        private Vector2 diagnosticApertureCenter, diagnosticApertureX, diagnosticApertureY;
+
+        // Formatting is requested by the Inspector, never logged or allocated every frame.
+        public string ObservationDebugSummary => !debugObservation ? "Debug Observation is disabled."
+            : $"{(permanentlyResolved ? "Already permanently resolved." : revealMode == RevealMode.WhileViewing ? "WhileViewing has no permanent observation timer." : observationDiagnostic)}\nMode={revealMode}; resolved={permanentlyResolved}; registered={Active.Contains(this)}; renderers={owned.Count}; surfaces={observationSurfaces.Length}; timeScale={Time.timeScale:F3}; snapshot age={(diagnosticLastUpdate < 0f ? -1f : Time.realtimeSinceStartup - diagnosticLastUpdate):F2}s\n"
+            + $"Renderer={diagnosticRenderer}; target={diagnosticTarget}; blocker={diagnosticBlocker}\n"
+            + (diagnosticTarget == null ? "" : $"Target type={diagnosticTarget.GetType().Name}; enabled={diagnosticTarget.enabled}; trigger={diagnosticTarget.isTrigger}; scale={diagnosticTarget.transform.lossyScale.ToString("F5")}; bounds={diagnosticTarget.bounds}\n")
+            + $"Center viewport={diagnosticProjection.ToString("F6")}; inside ellipse={diagnosticCenterInside}; center ray attempted={diagnosticCenterAttempted}\n"
+            + $"Center ray: origin={diagnosticCenterRay.origin.ToString("F5")}; direction={diagnosticCenterRay.direction.ToString("F5")}\n"
+            + $"Ellipse center={diagnosticApertureCenter.ToString("F6")}; axes={diagnosticApertureX.ToString("F6")}, {diagnosticApertureY.ToString("F6")}\n"
+            + $"Rays={diagnosticRays}; surface hits={diagnosticHits}; obstacle mask=0x{observationObstacleMask.value:X8}; camera mask=0x{diagnosticCameraMask:X8}; clip={diagnosticNear:F5}..{diagnosticFar:F3}\n"
+            + $"Last relevant ray: origin={diagnosticRay.origin.ToString("F5")}; direction={diagnosticRay.direction.ToString("F5")}; surface distance={diagnosticSurfaceDistance:F6}; blocker distance={diagnosticBlockerDistance:F6}\n"
+            + "Ray values are the last evaluated snapshot when suspended. Collider names include Unity types. No Console logging is generated.";
+
+        internal static void DebugObservationStatus(Component observer, string reason)
+        {
+            foreach (var item in Active)
+                if (item != null && item.debugObservation && item.gameObject.scene == observer.gameObject.scene)
+                    item.observationDiagnostic = reason;
+        }
         [Tooltip("Only these renderers are hidden. Leave the frame and any normal clue unassigned.")]
         [SerializeField] private Renderer[] renderers = new Renderer[0];
         [Header("Collisions")]
@@ -171,11 +208,24 @@ namespace Metroidbrainia.Hand3DExperiment
 
         internal void Observe(Camera camera, bool viewing, Vector2 center, Vector2 x, Vector2 y, float deltaTime)
         {
+            if (debugObservation)
+            {
+                observationDiagnostic = "No usable observation surface.";
+                diagnosticTarget = diagnosticBlocker = null; diagnosticRenderer = null;
+                diagnosticRays = diagnosticHits = 0; diagnosticSurfaceDistance = diagnosticBlockerDistance = 0f;
+                diagnosticCenterInside = diagnosticCenterAttempted = false;
+                diagnosticProjection = default; diagnosticRay = default;
+                diagnosticCenterRay = default; diagnosticLastUpdate = Time.realtimeSinceStartup;
+                diagnosticNear = camera.nearClipPlane; diagnosticFar = camera.farClipPlane; diagnosticCameraMask = camera.cullingMask;
+                diagnosticApertureCenter = center; diagnosticApertureX = x; diagnosticApertureY = y;
+                if (!viewing) observationDiagnostic = "Visor inactive or aperture projection rejected.";
+            }
             if (!isActiveAndEnabled || permanentlyResolved || revealMode == RevealMode.WhileViewing) return;
             if (!viewing || !HasVisibleSurface(camera, center, x, y)) { observationProgress = 0f; return; }
             observationProgress += Mathf.Max(0f, deltaTime);
             if (observationProgress < Mathf.Max(0f, requiredObservationTime)) return;
             RestorePermanentState(true);
+            if (debugObservation) observationDiagnostic = "Permanently resolved; state committed before event.";
             // Commit visibility and state before invoking external callbacks (which may disable/destroy us).
             if (revealMode == RevealMode.RevealPermanent) onRevealed.Invoke(); else onHidden.Invoke();
         }
@@ -184,18 +234,42 @@ namespace Metroidbrainia.Hand3DExperiment
         {
             foreach (var surface in observationSurfaces)
             {
+                if (debugObservation)
+                {
+                    if (surface == null || surface.collider == null || surface.renderer == null) observationDiagnostic = "Missing Renderer/Collider in Observation Surfaces.";
+                    else
+                    {
+                        diagnosticTarget = surface.collider; diagnosticRenderer = surface.renderer;
+                        observationDiagnostic = !surface.collider.enabled ? "Observation collider disabled."
+                            : !surface.collider.gameObject.activeInHierarchy ? "Observation collider GameObject inactive."
+                            : surface.collider.gameObject.scene != gameObject.scene ? "Observation collider belongs to another scene."
+                            : !surface.renderer.enabled || !surface.renderer.gameObject.activeInHierarchy ? "Observation renderer disabled/inactive."
+                            : (camera.cullingMask & (1 << surface.renderer.gameObject.layer)) == 0 ? "Renderer layer excluded by world camera."
+                            : "Evaluating observation surface.";
+                    }
+                }
                 if (surface == null || surface.collider == null || surface.renderer == null || !surface.collider.enabled
                     || !surface.collider.gameObject.activeInHierarchy || surface.collider.gameObject.scene != gameObject.scene
                     || !surface.renderer.enabled || !surface.renderer.gameObject.activeInHierarchy
                     || (camera.cullingMask & (1 << surface.renderer.gameObject.layer)) == 0) continue;
                 int index = owned.IndexOf(surface.renderer);
-                if (index < 0 || originalVisibility[index]) continue;
+                if (index < 0 || originalVisibility[index])
+                { if (debugObservation) observationDiagnostic = index < 0 ? "Renderer not registered in this revealable." : "Renderer was originally forceRenderingOff."; continue; }
                 surface.renderer.GetSharedMaterials(materials);
                 bool drawable = false;
                 foreach (var material in materials) if (ForwardPass(material) >= 0) { drawable = true; break; }
-                if (!drawable) continue;
+                if (!drawable) { if (debugObservation) observationDiagnostic = "Renderer material incompatible with OK Reveal (opaque forward pass required)."; continue; }
                 // Bounds supply only an extra ray for small objects; an actual collider hit is mandatory.
                 Vector3 projected = camera.WorldToViewportPoint(surface.collider.bounds.center);
+                if (debugObservation)
+                {
+                    diagnosticProjection = projected;
+                    diagnosticCenterInside = Inside(projected, center, x, y);
+                    diagnosticCenterAttempted = projected.z > camera.nearClipPlane && diagnosticCenterInside;
+                    if (diagnosticCenterAttempted) diagnosticCenterRay = camera.ViewportPointToRay(projected);
+                    observationDiagnostic = projected.z <= camera.nearClipPlane ? "Collider centre behind near clip plane; testing aperture rays."
+                        : !diagnosticCenterInside ? "Collider centre outside aperture; testing sampled surface intersections." : "Testing centre ray.";
+                }
                 if (projected.z > camera.nearClipPlane && Inside(projected, center, x, y)
                     && VisibleRay(camera, projected, surface.collider)) return true;
                 for (int row = -3; row <= 3; row++)
@@ -220,22 +294,42 @@ namespace Metroidbrainia.Hand3DExperiment
 
         private bool VisibleRay(Camera camera, Vector2 uv, Collider target)
         {
-            if (uv.x < 0f || uv.x > 1f || uv.y < 0f || uv.y > 1f) return false;
+            if (uv.x < 0f || uv.x > 1f || uv.y < 0f || uv.y > 1f)
+            { if (debugObservation && diagnosticHits == 0) observationDiagnostic = "Ray viewport outside world camera."; return false; }
             Ray ray = camera.ViewportPointToRay(uv);
             float distance = (camera.farClipPlane - camera.nearClipPlane)
                 / Mathf.Max(.0001f, Vector3.Dot(ray.direction, camera.transform.forward));
-            if (!target.Raycast(ray, out RaycastHit surface, distance)) return false;
+            if (debugObservation) diagnosticRays++;
+            if (!target.Raycast(ray, out RaycastHit surface, distance))
+            {
+                // Keep a real blocker diagnosis instead of overwriting it with later grid misses.
+                if (debugObservation && diagnosticHits == 0)
+                { observationDiagnostic = "No collider surface hit (centre/grid ray miss or clip range)."; diagnosticRay = ray; }
+                return false;
+            }
+            if (debugObservation) { diagnosticHits++; diagnosticRay = ray; diagnosticSurfaceDistance = surface.distance; diagnosticTarget = target; }
             // Trigger surfaces may be observed, but triggers are not opaque world blockers.
             if (!Physics.Raycast(ray, out RaycastHit blocker, surface.distance, observationObstacleMask, QueryTriggerInteraction.Ignore)
-                || blocker.collider == target) return true;
-            if (!IsPhysicalCollider(blocker.collider)) return false;
+                || blocker.collider == target)
+            {
+                if (debugObservation) { observationDiagnostic = "Valid visible surface; accumulating observation."; diagnosticBlocker = null; diagnosticBlockerDistance = 0f; }
+                return true;
+            }
+            if (debugObservation) { diagnosticBlocker = blocker.collider; diagnosticBlockerDistance = blocker.distance; }
+            if (!IsPhysicalCollider(blocker.collider))
+            { if (debugObservation) observationDiagnostic = "Obstacle between world camera and observation surface."; return false; }
             // Our own solid hull is part of the observed object. Check ALL hits
             // before the surface so ignoring that hull cannot hide a wall behind it.
             int count;
             while ((count = Physics.RaycastNonAlloc(ray, visibilityHits, surface.distance, observationObstacleMask, QueryTriggerInteraction.Ignore)) == visibilityHits.Length)
                 System.Array.Resize(ref visibilityHits, visibilityHits.Length * 2);
             for (int i = 0; i < count; i++)
-                if (visibilityHits[i].collider != target && !IsPhysicalCollider(visibilityHits[i].collider)) return false;
+                if (visibilityHits[i].collider != target && !IsPhysicalCollider(visibilityHits[i].collider))
+                {
+                    if (debugObservation) { observationDiagnostic = "External obstacle behind own physical collider."; diagnosticBlocker = visibilityHits[i].collider; diagnosticBlockerDistance = visibilityHits[i].distance; }
+                    return false;
+                }
+            if (debugObservation) { observationDiagnostic = "Valid surface; own physical colliders ignored after checking all obstacles."; diagnosticBlocker = null; diagnosticBlockerDistance = 0f; }
             return true;
         }
 
