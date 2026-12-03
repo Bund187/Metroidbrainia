@@ -186,6 +186,22 @@ MonoBehaviour:
     m_Localized: In the secret passage, there are several posters hanging on the wall depicting hands interacting with various objects.
     m_Metadata:
       m_Items: []
+  - m_Id: 16985419168440320
+    m_Localized: I remember the day I met you, David. You were drawing my hands while I watched you. From the very first moment, I knew that with just one finger, you would change my whole life.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16995182753177600
+    m_Localized: "The architectural plan is the essence, the creation, and the foundation from the moment a buildable project begins. It is the architect\u2019s guide\u2014the pillars upon which the project is built."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16996900370997248
+    m_Localized: "I understand your frustration, honey\u2014having a child is a huge change. Try to look at it differently, from another perspective. There are things that have always been there, but you don't see them because you're so determined not to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16999271197138944
+    m_Localized: "Turning on the water tap won\u2019t be a problem; the hard part will be putting the plug in the bathtub. I don\u2019t know if I\u2019m ready for this, but I have to do it. I have to do it for Mom."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

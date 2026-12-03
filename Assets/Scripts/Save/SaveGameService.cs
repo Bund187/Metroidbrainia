@@ -22,6 +22,10 @@ namespace Metroidbrainia
             try
             {
                 SaveGameData data = JsonUtility.FromJson<SaveGameData>(File.ReadAllText(SavePath));
+                // The v2 DTO retains all v1 knowledge fields except the obsolete evidence IDs.
+                // JsonUtility ignores that old field, leaving the map and ordered notes intact.
+                if (data != null && data.version == 1)
+                    data.version = SaveGameData.CurrentVersion;
                 if (!Validate(data, out string error))
                     throw new InvalidDataException(error);
                 return data;
@@ -84,7 +88,7 @@ namespace Metroidbrainia
         {
             error = null;
             if (data == null || data.version != SaveGameData.CurrentVersion)
-                error = "Missing or unsupported save version (expected version 1).";
+                error = $"Missing or unsupported save version (expected version {SaveGameData.CurrentVersion}).";
             else if (data.map == null || data.world == null || data.map.rooms == null || data.map.discoveries == null)
                 error = "Missing map or world data.";
             if (error != null)
@@ -110,7 +114,28 @@ namespace Metroidbrainia
                     return false;
                 }
             }
+            if (!ValidateNotebook(data.map.notebook))
+            {
+                error = "Missing, invalid or duplicate notebook progress.";
+                return false;
+            }
             return true;
+        }
+
+        private static bool ValidateNotebook(NotebookProgress notebook)
+        {
+            // Version 1 saves created before the notebook have no notebook section.
+            if (notebook == null)
+                return true;
+            if (notebook.notes == null)
+                return false;
+
+            var notes = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var note in notebook.notes)
+                if (note == null || string.IsNullOrWhiteSpace(note.id) || !notes.Add(note.id))
+                    return false;
+
+            return string.IsNullOrEmpty(notebook.pendingOpenNoteId) || notes.Contains(notebook.pendingOpenNoteId);
         }
 
         private static bool ValidEntry(string id, MapEntryState state, int index,

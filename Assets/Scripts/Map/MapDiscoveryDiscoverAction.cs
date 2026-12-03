@@ -12,11 +12,7 @@ namespace Metroidbrainia
         {
             if (journalState == null || discoveries == null)
                 return;
-            foreach (MapDiscoveryDefinition discovery in discoveries)
-            {
-                if (discovery != null)
-                    journalState.DiscoverDiscovery(discovery);
-            }
+            journalState.DiscoverDiscoveries(discoveries);
         }
     }
 }

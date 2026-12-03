@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Events;
+using TMPro;
 
 namespace Metroidbrainia.Hand3DExperiment
 {
@@ -76,6 +77,8 @@ namespace Metroidbrainia.Hand3DExperiment
         private readonly List<Renderer> owned = new List<Renderer>();
         private readonly List<bool> originalVisibility = new List<bool>();
         private readonly List<Material> materials = new List<Material>();
+        private readonly Hand3DOKRevealMaterials revealMaterials = new Hand3DOKRevealMaterials();
+        private readonly List<TextMeshPro> textObjects = new List<TextMeshPro>();
         private static readonly List<Hand3DOKRevealable> Active = new List<Hand3DOKRevealable>();
         public int RendererCount => owned.Count;
 
@@ -90,17 +93,35 @@ namespace Metroidbrainia.Hand3DExperiment
             if (Active.Contains(this)) return;
             foreach (var renderer in renderers)
             {
-                if (renderer == null || renderer.gameObject.scene != gameObject.scene || owned.Contains(renderer)) continue;
-                bool duplicate = false;
-                foreach (var other in Active) if (other.owned.Contains(renderer)) { duplicate = true; break; }
-                if (duplicate) { Debug.LogWarning("A reveal renderer already belongs to another Hand3DOKRevealable.", renderer); continue; }
-                owned.Add(renderer); originalVisibility.Add(renderer.forceRenderingOff);
-                // Explicit DrawRenderer commands can draw it, but normal cameras and shadow passes cannot.
-                renderer.forceRenderingOff = DesiredHidden(originalVisibility[originalVisibility.Count - 1]);
+                RegisterRenderer(renderer);
+                if (renderer != null && renderer.TryGetComponent<TextMeshPro>(out var text) && !textObjects.Contains(text))
+                { textObjects.Add(text); RegisterTextSubmeshes(text); }
             }
+            if (textObjects.Count > 0) TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
             ProtectObservationColliders();
             RegisterPhysicalColliders();
             Active.Add(this);
+        }
+
+        private void RegisterRenderer(Renderer renderer)
+        {
+            if (renderer == null || renderer.gameObject.scene != gameObject.scene || owned.Contains(renderer)) return;
+            bool duplicate = false;
+            foreach (var other in Active) if (other.owned.Contains(renderer)) { duplicate = true; break; }
+            if (duplicate) { Debug.LogWarning("A reveal renderer already belongs to another Hand3DOKRevealable.", renderer); return; }
+            owned.Add(renderer); originalVisibility.Add(renderer.forceRenderingOff);
+            // Explicit DrawRenderer commands can draw it, but normal cameras and shadow passes cannot.
+            renderer.forceRenderingOff = DesiredHidden(originalVisibility[originalVisibility.Count - 1]);
+        }
+
+        private void RegisterTextSubmeshes(TextMeshPro text)
+        {
+            foreach (var submesh in text.GetComponentsInChildren<TMP_SubMesh>(true))
+                if (submesh.textComponent == text) RegisterRenderer(submesh.GetComponent<Renderer>());
+        }
+        private void OnTextChanged(Object changed)
+        {
+            if (changed is TextMeshPro text && textObjects.Contains(text)) RegisterTextSubmeshes(text);
         }
 
         public bool HasObservationColliderConflict
@@ -176,6 +197,8 @@ namespace Metroidbrainia.Hand3DExperiment
 
         private void OnDisable()
         {
+            TMPro_EventManager.TEXT_CHANGED_EVENT.Remove(OnTextChanged);
+            textObjects.Clear(); revealMaterials.Release();
             Active.Remove(this);
             observationProgress = 0f;
             for (int i = 0; i < owned.Count; i++) if (owned[i] != null) owned[i].forceRenderingOff = originalVisibility[i];
@@ -257,8 +280,8 @@ namespace Metroidbrainia.Hand3DExperiment
                 { if (debugObservation) observationDiagnostic = index < 0 ? "Renderer not registered in this revealable." : "Renderer was originally forceRenderingOff."; continue; }
                 surface.renderer.GetSharedMaterials(materials);
                 bool drawable = false;
-                foreach (var material in materials) if (ForwardPass(material) >= 0) { drawable = true; break; }
-                if (!drawable) { if (debugObservation) observationDiagnostic = "Renderer material incompatible with OK Reveal (opaque forward pass required)."; continue; }
+                foreach (var material in materials) if (Hand3DOKRevealMaterials.ForwardPass(material) >= 0) { drawable = true; break; }
+                if (!drawable) { if (debugObservation) observationDiagnostic = "Renderer material incompatible with OK Reveal (opaque forward or supported TMP SDF required)."; continue; }
                 // Bounds supply only an extra ray for small objects; an actual collider hit is mandatory.
                 Vector3 projected = camera.WorldToViewportPoint(surface.collider.bounds.center);
                 if (debugObservation)
@@ -340,27 +363,20 @@ namespace Metroidbrainia.Hand3DExperiment
             return false;
         }
 
-        private static int ForwardPass(Material material)
-        {
-            if (material == null || material.renderQueue > (int)RenderQueue.AlphaTest + 50) return -1;
-            for (int p = 0; p < material.passCount; p++)
-            {
-                string mode = material.shader.FindPassTagValue(p, new ShaderTagId("LightMode")).name;
-                if (string.IsNullOrEmpty(mode) || mode == "UniversalForward" || mode == "UniversalForwardOnly" || mode == "SRPDefaultUnlit") return p;
-            }
-            return -1;
-        }
-
         internal struct Draw
         {
             internal Renderer renderer;
             internal Material material;
             internal int submesh, pass;
+            internal bool sdf;
+            internal float depth;
+            internal int order;
         }
 
         internal static void Collect(Camera camera, List<Draw> draws)
         {
             draws.Clear();
+            bool hasSdf = false;
             foreach (var item in Active)
             {
                 if (item == null || !item.isActiveAndEnabled || item.gameObject.scene != camera.gameObject.scene
@@ -374,11 +390,25 @@ namespace Metroidbrainia.Hand3DExperiment
                     for (int m = 0; m < item.materials.Count; m++)
                     {
                         var material = item.materials[m];
-                        int pass = ForwardPass(material);
-                        if (pass >= 0) draws.Add(new Draw { renderer = renderer, material = material, submesh = m, pass = pass });
+                        int pass = Hand3DOKRevealMaterials.ForwardPass(material);
+                        if (pass < 0) continue;
+                        bool sdf = Hand3DOKRevealMaterials.SdfResource(material) != null;
+                        hasSdf |= sdf;
+                        var drawMaterial = item.revealMaterials.ForDraw(material);
+                        if (drawMaterial != null) draws.Add(new Draw { renderer = renderer, material = drawMaterial, submesh = m, pass = pass,
+                            sdf = sdf, depth = sdf ? camera.WorldToViewportPoint(renderer.bounds.center).z : 0f, order = draws.Count });
                     }
                 }
             }
+            // Preserve opaque order, then premultiplied SDF back-to-front against the private depth.
+            if (hasSdf) draws.Sort(DrawComparison);
+        }
+        private static readonly System.Comparison<Draw> DrawComparison = CompareDraws;
+        private static int CompareDraws(Draw a, Draw b)
+        {
+            if (a.sdf != b.sdf) return a.sdf ? 1 : -1;
+            int depth = a.sdf ? b.depth.CompareTo(a.depth) : 0;
+            return depth != 0 ? depth : a.order.CompareTo(b.order);
         }
     }
 }

@@ -46,13 +46,7 @@ namespace Metroidbrainia
                 }
             }
             if (discoveriesToDiscover != null)
-            {
-                foreach (MapDiscoveryDefinition discovery in discoveriesToDiscover)
-                {
-                    if (discovery != null)
-                        journalState.DiscoverDiscovery(discovery);
-                }
-            }
+                journalState.DiscoverDiscoveries(discoveriesToDiscover);
         }
 
         public void OnBeforeSerialize()

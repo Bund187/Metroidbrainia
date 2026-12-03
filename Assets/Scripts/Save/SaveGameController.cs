@@ -23,6 +23,7 @@ namespace Metroidbrainia
         [Header("Definition Catalogs")]
         [SerializeField] private MapRoomDefinition[] roomDefinitions = new MapRoomDefinition[0];
         [SerializeField] private MapDiscoveryDefinition[] discoveryDefinitions = new MapDiscoveryDefinition[0];
+        internal MapDiscoveryDefinition[] DiscoveryDefinitions => discoveryDefinitions;
         [SerializeField] private MapRoomVariantDefinition[] roomVariantDefinitions = new MapRoomVariantDefinition[0];
 
         private readonly Dictionary<string, MapRoomDefinition> rooms = new Dictionary<string, MapRoomDefinition>(StringComparer.Ordinal);
@@ -150,6 +151,7 @@ namespace Metroidbrainia
         private void OnDiscoveryChanged(MapDiscoveryDefinition discovery, MapEntryState state) => dirty = true;
         private void OnResolutionChanged(MapDiscoveryDefinition discovery, bool resolved) => dirty = true;
         private void OnVariantChanged(MapRoomDefinition room, MapRoomVariantDefinition previous, MapRoomVariantDefinition current) => dirty = true;
+        private void OnNotebookChanged() => dirty = true;
         private void OnPuzzleSolved() => dirty = true;
 
         private void OnStudioSwitchChanged()
@@ -170,6 +172,7 @@ namespace Metroidbrainia
         {
             if (subscribed || !sessionActive)
                 return;
+            journalState.Notebook.Changed += OnNotebookChanged;
             journalState.RoomStateChanged += OnRoomChanged;
             journalState.DiscoveryStateChanged += OnDiscoveryChanged;
             journalState.DiscoveryResolutionChanged += OnResolutionChanged;
@@ -193,6 +196,7 @@ namespace Metroidbrainia
                 return;
             if (journalState != null)
             {
+                journalState.Notebook.Changed -= OnNotebookChanged;
                 journalState.RoomStateChanged -= OnRoomChanged;
                 journalState.DiscoveryStateChanged -= OnDiscoveryChanged;
                 journalState.DiscoveryResolutionChanged -= OnResolutionChanged;

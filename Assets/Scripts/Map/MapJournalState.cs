@@ -22,11 +22,19 @@ namespace Metroidbrainia
         public event Action<MapDiscoveryDefinition, MapEntryState> DiscoveryStateChanged;
         public event Action<MapDiscoveryDefinition, bool> DiscoveryResolutionChanged;
         public event Action<MapRoomDefinition, MapRoomVariantDefinition, MapRoomVariantDefinition> RoomVariantChanged;
+        [Header("Notebook catalog")]
+        [SerializeField] private NotebookNote[] notebookNotes = new NotebookNote[0];
+
+        private NotebookState notebook;
+        public NotebookState Notebook => notebook ??= new NotebookState(notebookNotes,
+            GetComponent<SaveGameController>()?.DiscoveryDefinitions ?? Array.Empty<MapDiscoveryDefinition>(),
+            GetDiscoveryState, message => Debug.LogError(message, this));
+
         public bool WasRestored { get; private set; }
 
         public MapProgressData CaptureProgress()
         {
-            var result = new MapProgressData();
+            var result = new MapProgressData { notebook = Notebook.Capture() };
             var rooms = new HashSet<MapRoomDefinition>(roomStates.Keys);
             rooms.UnionWith(roomVariants.Keys);
             foreach (MapRoomDefinition room in rooms)
@@ -106,6 +114,8 @@ namespace Metroidbrainia
             foreach (var entry in restoredVariants) roomVariants.Add(entry.Key, entry.Value);
             resolvedDiscoveries.UnionWith(restoredResolved);
             discoveryOrder.AddRange(ordered.Values);
+            Notebook.Restore(progress.notebook);
+            Notebook.EvaluateRestoredRequirements();
             WasRestored = true;
             return true;
         }
@@ -173,12 +183,41 @@ namespace Metroidbrainia
 
         public bool DiscoverDiscovery(MapDiscoveryDefinition discovery)
         {
-            if (discovery == null || GetDiscoveryState(discovery) != MapEntryState.Undiscovered)
+            if (!TryAddDiscovery(discovery))
                 return false;
 
+            Notebook.Grant(new[] { discovery }, Array.Empty<NotebookNote>());
+            DiscoveryStateChanged?.Invoke(discovery, MapEntryState.PendingReveal);
+            return true;
+        }
+
+        public void DiscoverDiscoveries(IReadOnlyList<MapDiscoveryDefinition> discoveries) =>
+            GrantKnowledge(discoveries, Array.Empty<NotebookNote>(), requireCatalog: false);
+
+        public void GrantNotebookKnowledge(IReadOnlyList<MapDiscoveryDefinition> discoveries, IReadOnlyList<NotebookNote> directNotes) =>
+            GrantKnowledge(discoveries, directNotes, requireCatalog: true);
+
+        private void GrantKnowledge(IReadOnlyList<MapDiscoveryDefinition> discoveries, IReadOnlyList<NotebookNote> directNotes,
+            bool requireCatalog)
+        {
+            var newlyDiscovered = new List<MapDiscoveryDefinition>();
+            foreach (var discovery in discoveries)
+                if ((!requireCatalog || Notebook.CanGrantDiscovery(discovery)) && TryAddDiscovery(discovery))
+                    newlyDiscovered.Add(discovery);
+
+            if (newlyDiscovered.Count == 0 && directNotes.Count == 0)
+                return;
+            Notebook.Grant(newlyDiscovered, directNotes);
+            foreach (var discovery in newlyDiscovered)
+                DiscoveryStateChanged?.Invoke(discovery, MapEntryState.PendingReveal);
+        }
+
+        private bool TryAddDiscovery(MapDiscoveryDefinition discovery)
+        {
+            if (discovery == null || GetDiscoveryState(discovery) != MapEntryState.Undiscovered)
+                return false;
             discoveryStates[discovery] = MapEntryState.PendingReveal;
             discoveryOrder.Add(discovery);
-            DiscoveryStateChanged?.Invoke(discovery, MapEntryState.PendingReveal);
             return true;
         }
 

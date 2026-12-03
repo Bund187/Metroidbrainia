@@ -118,6 +118,9 @@ namespace Metroidbrainia
                     {bool u=universal,m=mouse;string test=scenario;Case("ok_restore_"+test+"_"+m+"_"+u,()=>OKRestore(u,m,test));}
             foreach(string scenario in new[]{"state","projection","multiple","render_wide","render_tall","restoration","permanent_reveal","permanent_hide","extra_geometry","extra_mixed","physics_while","physics_reveal","physics_hide","physics_keep","physics_conflict","diagnostic_capsule_reveal","diagnostic_capsule_hide","diagnostic_capsule_perspective","diagnostic_filters"})
             { string test=scenario;Case("ok_reveal_"+test,()=>OKReveal(test)); }
+            foreach(string test in new[]{"standard","mobile","ssd","mobile_ssd"})
+            {string shader=test;Case("ok_reveal_tmp_"+shader,()=>OKReveal("tmp_"+shader));}
+            Case("ok_reveal_tmp_bathtub_save_compatibility",()=>BathtubPuzzle(true));
             Case("bathtub_sequence",()=>BathtubPuzzle(false));
             Case("bathtub_save_restore",()=>BathtubPuzzle(true));
             foreach(bool universal in new[]{false,true})
@@ -462,6 +465,8 @@ namespace Metroidbrainia
                 Check(content.RendererCount==1 && renderer.forceRenderingOff,"Content was not hidden or was registered twice");
                 Check(renderer.sharedMaterial==material,"Reveal replaced source material");
                 Check(reveal.TryGetAperture(camera,out Vector2 center,out Vector2 x,out Vector2 y),"Active aperture was rejected");
+                if(scenario.StartsWith("tmp_"))
+                { Call(content,"OnDisable");quad.SetActive(false);TMPReveal(f,view,reveal,camera,scenario);return; }
                 if(scenario.StartsWith("diagnostic_"))
                 {
                     if(scenario.EndsWith("perspective")){camera.orthographic=false;camera.fieldOfView=60f;}
@@ -730,6 +735,67 @@ namespace Metroidbrainia
             {
                 registry.Remove(reveal);Call(content,"OnDisable");Set(view,"active",false);Set(f.input,"initialized",false);
                 if(pixels!=null)Object.DestroyImmediate(pixels);if(texture!=null){texture.Release();Object.DestroyImmediate(texture);}Object.DestroyImmediate(material);
+            }
+        }
+        static void TMPReveal(Fixture f,Hand3DOKView view,Hand3DOKReveal observer,Camera camera,string scenario)
+        {
+            string shaderName=scenario=="tmp_standard"?"TextMeshPro/Distance Field":scenario=="tmp_mobile"?"TextMeshPro/Mobile/Distance Field":scenario=="tmp_ssd"?"TextMeshPro/Distance Field SSD":"TextMeshPro/Mobile/Distance Field SSD";
+            var text=new GameObject("HiddenFrameText",typeof(RectTransform),typeof(TMPro.TextMeshPro)).GetComponent<TMPro.TextMeshPro>();text.gameObject.layer=29;
+            text.transform.position=camera.transform.position+Vector3.forward*3;text.font=AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(scenario=="tmp_standard"?"Assets/Fonts/GrapeSoda SDF.asset":"Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            var preset=new Material(text.fontSharedMaterial){shader=Shader.Find(shaderName)};preset.SetColor("_FaceColor",new Color(.1f,.7f,1,.55f));preset.SetColor("_OutlineColor",new Color(.8f,.1f,.1f,.8f));preset.SetFloat("_OutlineWidth",.15f);preset.EnableKeyword("OUTLINE_ON");
+            text.fontSharedMaterial=preset;text.fontSize=10;text.color=new Color(.8f,.9f,.6f,.75f);text.text="MMMMMMMM";text.alignment=TMPro.TextAlignmentOptions.Center;text.textWrappingMode=TMPro.TextWrappingModes.NoWrap;text.rectTransform.sizeDelta=new Vector2(10,2);text.ForceMeshUpdate(true,true);
+            var renderer=text.GetComponent<MeshRenderer>();var collider=text.gameObject.AddComponent<BoxCollider>();collider.size=new Vector3(4,1,.02f);collider.isTrigger=true;
+            var feature=ScriptableObject.CreateInstance<Hand3DOKRevealFeature>();feature.Create();var rendererData=AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRendererData>("Assets/Settings/PC_Renderer.asset");
+            // The user's renderer may already have the manually installed feature.
+            // Two opaque composites look identical, but would double transparent text alpha.
+            var existingFeatures=rendererData.rendererFeatures.OfType<Hand3DOKRevealFeature>().Where(item=>item.isActive).ToArray();
+            foreach(var existing in existingFeatures)existing.SetActive(false);
+            rendererData.rendererFeatures.Add(feature);rendererData.SetDirty();
+            var texture=new RenderTexture(256,128,24);texture.Create();camera.targetTexture=texture;
+            var armImage=Get<UnityEngine.UI.RawImage>(f.original,"armImage");var display=new GameObject("TMP world display",typeof(RectTransform),typeof(CanvasRenderer),typeof(UnityEngine.UI.RawImage)).GetComponent<UnityEngine.UI.RawImage>();display.transform.SetParent(armImage.transform.parent,false);display.rectTransform.anchorMin=Vector2.zero;display.rectTransform.anchorMax=Vector2.one;display.rectTransform.offsetMin=display.rectTransform.offsetMax=Vector2.zero;display.texture=texture;Set(observer,"worldDisplay",display);Canvas.ForceUpdateCanvases();
+            var pixels=new Texture2D(256,128,TextureFormat.RGBA32,false,true);
+            Func<Color[]> render=()=>
+            {
+                UnityEngine.Rendering.RenderPipeline.SubmitRenderRequest(camera,new UnityEngine.Rendering.Universal.UniversalRenderPipeline.SingleCameraRequest{destination=texture});
+                var previous=RenderTexture.active;RenderTexture.active=texture;pixels.ReadPixels(new Rect(0,0,256,128),0,0);pixels.Apply();RenderTexture.active=previous;return pixels.GetPixels();
+            };
+            Hand3DOKRevealable content=null;string materialBefore=EditorJsonUtility.ToJson(preset);var font=text.font;Color vertexColor=text.color;
+            try
+            {
+                render();var native=render();Check(native.Count(c=>c.r+c.g+c.b>.04f)>10,"Native TMP fixture produced no visible glyphs: "+shaderName);
+                content=text.gameObject.AddComponent<Hand3DOKRevealable>();Set(content,"renderers",new Renderer[]{renderer});Set(content,"observationSurfaces",new[]{new Hand3DOKRevealable.ObservationSurface{renderer=renderer,collider=collider}});Call(content,"RegisterRenderers");
+                Set(view,"active",false);Check(render().All(c=>c.r+c.g+c.b<.02f),"Hidden TMP leaked outside OK View");Set(view,"active",true);
+                var masked=render();Check(observer.TryGetAperture(camera,out Vector2 center,out Vector2 x,out Vector2 y),"TMP aperture unavailable");
+                int inside=0,outsideNative=0,maxIndex=0;float error=0f;bool outsideClean=true;float det=x.x*y.y-x.y*y.x;
+                for(int row=0;row<128;row++)for(int col=0;col<256;col++)
+                {
+                    int i=row*256+col;Vector2 d=new Vector2((col+.5f)/256,(row+.5f)/128)-center;float a=(d.x*y.y-d.y*y.x)/det,b=(x.x*d.y-x.y*d.x)/det;
+                    if(a*a+b*b<.8f){if(masked[i].r+masked[i].g+masked[i].b>.04f)inside++;float e=Mathf.Max(Mathf.Abs(native[i].r-masked[i].r),Mathf.Abs(native[i].g-masked[i].g),Mathf.Abs(native[i].b-masked[i].b));if(e>error){error=e;maxIndex=i;}}
+                    if(a*a+b*b>1.2f){if(native[i].r+native[i].g+native[i].b>.04f)outsideNative++;outsideClean &= masked[i].r+masked[i].g+masked[i].b<.02f;}
+                }
+                Check(outsideClean,"TMP escaped ellipse");
+                Check(inside>0 && outsideNative>0 && error<.08f,$"SDF/alpha/outline appearance changed: inside={inside}, outside={outsideNative}, error={error}, pixel={maxIndex%256},{maxIndex/256}, native={native[maxIndex]}, masked={masked[maxIndex]}");
+                var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);wall.layer=29;wall.transform.position=camera.transform.position+Vector3.forward*2;wall.transform.localScale=new Vector3(10,10,.1f);var wallMaterial=new Material(Shader.Find("Universal Render Pipeline/Unlit"));wallMaterial.SetColor("_BaseColor",Color.black);wall.GetComponent<Renderer>().sharedMaterial=wallMaterial;
+                try{Check(render().All(c=>c.r+c.g+c.b<.02f),"TMP revealed through opaque wall");}finally{Object.DestroyImmediate(wall);Object.DestroyImmediate(wallMaterial);}
+                int revealed=0,hidden=0;Get<UnityEngine.Events.UnityEvent>(content,"onRevealed").AddListener(()=>revealed++);Get<UnityEngine.Events.UnityEvent>(content,"onHidden").AddListener(()=>hidden++);
+                Set(content,"revealMode",Hand3DOKRevealable.RevealMode.RevealPermanent);content.RestorePermanentState(false);Call(observer,"UpdateObservation",.5f);Check(content.IsPermanentlyResolved && revealed==1,"TMP RevealPermanent observation/event failed");Set(view,"active",false);Check(render().Count(c=>c.r+c.g+c.b>.04f)>inside,"Permanent TMP remained masked");
+                Set(content,"revealMode",Hand3DOKRevealable.RevealMode.HidePermanent);content.RestorePermanentState(false);Set(view,"active",true);Call(observer,"UpdateObservation",.5f);Check(content.IsPermanentlyResolved && hidden==1 && render().All(c=>c.r+c.g+c.b<.02f),"TMP HidePermanent failed");
+                Check(text.font==font && text.fontSharedMaterial==preset && text.fontSize==10 && text.color==vertexColor && EditorJsonUtility.ToJson(preset)==materialBefore,"TMP font/preset/color properties were mutated");
+                content.RestorePermanentState(false);Set(content,"revealMode",Hand3DOKRevealable.RevealMode.WhileViewing);content.RestorePermanentState(false);text.text="LOCALIZED TEXT";text.ForceMeshUpdate(true,true);Check(renderer.forceRenderingOff,"TMP text regeneration leaked normal renderer");Check(render().Any(c=>c.r+c.g+c.b>.04f),"Updated text failed to render through mask");
+                if(scenario=="tmp_standard")
+                {
+                    var fallback=TMPro.TMP_SubMesh.AddSubTextObject(text,new TMPro.MaterialReference(1,font,null,preset,0));
+                    TMPro.TMPro_EventManager.TEXT_CHANGED_EVENT.Call(text);
+                    Check(content.RendererCount==2 && fallback.GetComponent<Renderer>().forceRenderingOff,"New TMP fallback submesh leaked normal rendering");
+                    Set(content,"revealMode",Hand3DOKRevealable.RevealMode.HidePermanent);content.RestorePermanentState(true);TMPro.TMPro_EventManager.TEXT_CHANGED_EVENT.Call(text);
+                    Check(fallback.GetComponent<Renderer>().forceRenderingOff,"Resolved hidden TMP fallback became visible");
+                    var cache=Get<object>(content,"revealMaterials");var copies=(System.Collections.IDictionary)cache.GetType().GetField("copies",Flags).GetValue(cache);
+                    Check(copies.Count==1,"TMP reused preset allocated duplicate materials");Call(content,"OnDisable");Check(copies.Count==0,"TMP temporary material cache was not released");
+                }
+            }
+            finally
+            {
+                if(content!=null)Call(content,"OnDisable");rendererData.rendererFeatures.Remove(feature);foreach(var existing in existingFeatures)existing.SetActive(true);rendererData.SetDirty();feature.Dispose();Object.DestroyImmediate(feature);Object.DestroyImmediate(text.gameObject);Object.DestroyImmediate(preset);Object.DestroyImmediate(pixels);camera.targetTexture=null;texture.Release();Object.DestroyImmediate(texture);
             }
         }
         static void OKRestore(bool universal,bool mouse,string scenario)

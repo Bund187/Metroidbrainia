@@ -31,6 +31,10 @@ MonoBehaviour:
     m_Key: inGameText.television.entrance.StayHomeNews4
     m_Metadata:
       m_Items: []
+  - m_Id: 8009963446558720
+    m_Key: inGameText.frame.artRoom.OKFrame
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

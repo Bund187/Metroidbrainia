@@ -711,14 +711,18 @@ Opciones
 
 Por ahora mantener saltar con espacio y shift correr. Sin botones asignados en el gamepad.
 
+## Cuaderno narrativo
 
+> El cuaderno no registra objetos encontrados, sino conocimiento adquirido. Toda deducción narrativa debe poder justificarse mediante información accesible al jugador.
 
+`MapDiscoveryDefinition` representa conocimiento jugable de la casa y sus puzles. `NotebookNote` representa conocimiento narrativo. Ambos pueden ser requisitos de una deducción. La capa `NotebookEvidence` se retiró.
 
+Una nota `Direct` se concede por un evento explícito, por ejemplo mediante `NotebookNoteAction.Grant()`. Una nota `Requirements` se obtiene automáticamente. Puede exigir Discoveries y notas de cualquier tema. Cada grupo admite `All` o `At Least N` referencias distintas. Los grupos no vacíos se cumplen conjuntamente. Una sola operación del diario evalúa las cadenas hasta que se agotan y agrupa el aviso. La apertura contextual prioriza una nota directa o una nota que acompaña al hallazgo jugable. El índice muestra los temas con notas adquiridas.
 
+Para una fotografía ambiental, añade `EnvironmentalObservationTarget` a su objeto padre y un Collider en una capa incluida en la máscara del detector. Puede ser Trigger y estar en un hijo. Asigna las Discoveries y notas directas al objetivo. El detector de `MapSystem` usa la cámara jugable, comprueba el centro de la mirada y exige distancia y tiempo continuo. Los valores iniciales son 2 m y 1 s. La pausa, el cuaderno y la edición de mano interrumpen la observación.
 
+El guardado v2 conserva las Discoveries en el mapa y las notas en orden, con lectura y apertura pendiente. La presentación se reconstruye desde las notas obtenidas. Si un tema tiene varios cambios de título, se aplica el último en el orden de desbloqueo. La lectura v1 conserva el conocimiento compatible y reevalúa las reglas en silencio.
 
+### Validación en Prototype_3DIntegration
 
-
-
-
-
+Activa `Environmental Observation Tests (enable for testing)` en una copia de prueba. A concede una nota de Fotos y dibujos. B concede una Discovery y su nota en Morgan, y completa el umbral de dos de tres tras A. C concede otra Discovery y una nota en David. Con las tres observaciones y las dos Discoveries se desbloquean la regla mixta y su continuación. La regla de umbral tacha A y cambia el título de Fotos y dibujos. La regla mixta condensa A y la nota de umbral y vuelve a cambiar ese título. Los objetivos están desactivados por defecto. Los dos hallazgos de prueba se registran en el diario. Para probar nodos y conexiones del mapa usa una Discovery real, como la del documento de campanas.

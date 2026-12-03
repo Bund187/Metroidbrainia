@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace Metroidbrainia
 {
+    // Observation discoveries run late, so include them in the notification for this frame.
+    [DefaultExecutionOrder(400)]
     [DisallowMultipleComponent]
     public sealed class MapUpdateNotificationPresenter : MonoBehaviour
     {
@@ -16,6 +18,7 @@ namespace Metroidbrainia
 
         private MapJournalState subscribedJournal;
         private Coroutine animationRoutine;
+        private bool notificationPending;
 
         private void Awake()
         {
@@ -35,6 +38,7 @@ namespace Metroidbrainia
             }
             canvasGroup.alpha = 0f;
             subscribedJournal = journalState;
+            subscribedJournal.Notebook.NotesUnlocked += QueueNotification;
             subscribedJournal.RoomStateChanged += OnRoomStateChanged;
             subscribedJournal.DiscoveryStateChanged += OnDiscoveryStateChanged;
             subscribedJournal.RoomVariantChanged += OnRoomVariantChanged;
@@ -44,31 +48,35 @@ namespace Metroidbrainia
         private void OnRoomVariantChanged(MapRoomDefinition room, MapRoomVariantDefinition previous, MapRoomVariantDefinition current)
         {
             if (subscribedJournal != null && subscribedJournal.GetRoomState(room) == MapEntryState.Revealed)
-                ShowNotification();
+                QueueNotification();
         }
 
         private void OnDiscoveryResolutionChanged(MapDiscoveryDefinition discovery, bool resolved)
         {
             if (resolved && discovery != null && discovery.Type == MapDiscoveryType.Question)
-                ShowNotification();
+                QueueNotification();
         }
 
         private void OnRoomStateChanged(MapRoomDefinition room, MapEntryState state)
         {
             if (state == MapEntryState.PendingReveal)
-                ShowNotification();
+                QueueNotification();
         }
 
         private void OnDiscoveryStateChanged(MapDiscoveryDefinition discovery, MapEntryState state)
         {
             if (state == MapEntryState.PendingReveal)
-                ShowNotification();
+                QueueNotification();
         }
 
-        private void ShowNotification()
+        private void QueueNotification() => notificationPending = true;
+
+        private void LateUpdate()
         {
-            if (!isActiveAndEnabled || canvasGroup == null)
+            // A discovery and its notes can be committed by the same interaction.
+            if (!notificationPending || canvasGroup == null)
                 return;
+            notificationPending = false;
             if (animationRoutine != null)
                 StopCoroutine(animationRoutine);
             canvasGroup.alpha = 0f;
@@ -83,7 +91,7 @@ namespace Metroidbrainia
             float elapsed = 0f;
             while (elapsed < visibleDuration && canvasGroup != null)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;
                 float phase = Mathf.Clamp01(elapsed / visibleDuration) * Mathf.PI * 2f;
                 float pulse = Mathf.Sin(phase);
                 canvasGroup.alpha = 1f - 0.5f * pulse * pulse;
@@ -98,7 +106,7 @@ namespace Metroidbrainia
             float elapsed = 0f;
             while (elapsed < duration && canvasGroup != null)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;
                 canvasGroup.alpha = Mathf.Lerp(from, to, Mathf.Clamp01(elapsed / duration));
                 yield return null;
             }
@@ -110,12 +118,14 @@ namespace Metroidbrainia
         {
             if (subscribedJournal != null)
             {
+                subscribedJournal.Notebook.NotesUnlocked -= QueueNotification;
                 subscribedJournal.RoomStateChanged -= OnRoomStateChanged;
                 subscribedJournal.DiscoveryStateChanged -= OnDiscoveryStateChanged;
                 subscribedJournal.RoomVariantChanged -= OnRoomVariantChanged;
                 subscribedJournal.DiscoveryResolutionChanged -= OnDiscoveryResolutionChanged;
             }
             subscribedJournal = null;
+            notificationPending = false;
             if (animationRoutine != null)
                 StopCoroutine(animationRoutine);
             animationRoutine = null;
