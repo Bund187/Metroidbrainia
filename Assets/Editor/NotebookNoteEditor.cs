@@ -1,5 +1,7 @@
+using System.Linq;
 using Metroidbrainia;
 using UnityEditor;
+using UnityEngine;
 
 [CustomEditor(typeof(NotebookNote))]
 public sealed class NotebookNoteEditor : Editor
@@ -7,36 +9,50 @@ public sealed class NotebookNoteEditor : Editor
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
-        EditorGUI.BeginDisabledGroup(true);
-        Draw("m_Script");
-        EditorGUI.EndDisabledGroup();
         Draw("id");
         Draw("topicId");
         Draw("text");
-        Draw("original");
         Draw("unlockMode");
-        if (serializedObject.FindProperty("unlockMode").intValue == (int)NotebookUnlockMode.Requirements)
+        bool automatic = serializedObject.FindProperty("unlockMode").intValue == (int)NotebookUnlockMode.Automatic;
+        if (automatic)
         {
-            DrawGroup("discoveries", "discoveryMode", "discoveryMinimum", "Discoveries");
-            DrawGroup("prerequisites", "noteMode", "noteMinimum", "Notebook Notes");
+            DrawRequirements();
+            Draw("newTopicTitle");
         }
-        Draw("strikeThrough");
-        Draw("condense");
-        Draw("newTopicTitle");
         serializedObject.ApplyModifiedProperties();
 
+        if (!automatic)
+            return;
         var note = (NotebookNote)target;
-        if (note.UnlockMode == NotebookUnlockMode.Direct && (note.Discoveries.Length > 0 || note.Prerequisites.Length > 0))
-            EditorGUILayout.HelpBox("Switch to Requirements to clear the existing lists before using Direct.", MessageType.Error);
+        var catalogs = Resources.FindObjectsOfTypeAll<MapJournalState>()
+            .Select(journal => new SerializedObject(journal).FindProperty("notebookNotes"))
+            .Where(catalog => Contains(catalog, note)).ToArray();
+        string error = note.ValidateRequirements(source => catalogs.All(catalog => Contains(catalog, source)));
+        if (error != null)
+            EditorGUILayout.HelpBox(error, MessageType.Error);
+        else if (catalogs.Length == 0)
+            EditorGUILayout.HelpBox("Register this note and its requirements in the scene's Notebook Notes catalog.", MessageType.Info);
     }
 
-    private void DrawGroup(string references, string mode, string minimum, string label)
+    private void DrawRequirements()
     {
-        EditorGUILayout.LabelField(label, EditorStyles.boldLabel);
-        Draw(references);
-        Draw(mode);
-        if (serializedObject.FindProperty(mode).intValue == (int)NotebookRequirementMode.AtLeastN)
-            Draw(minimum);
+        var requirements = serializedObject.FindProperty("requiredNotes");
+        int previousSize = requirements.arraySize;
+        EditorGUILayout.PropertyField(requirements, true);
+        for (int i = previousSize; i < requirements.arraySize; i++)
+        {
+            var requirement = requirements.GetArrayElementAtIndex(i);
+            requirement.FindPropertyRelative("note").objectReferenceValue = null;
+            requirement.FindPropertyRelative("strikeThrough").boolValue = false;
+        }
+    }
+
+    private static bool Contains(SerializedProperty catalog, NotebookNote note)
+    {
+        for (int i = 0; i < catalog.arraySize; i++)
+            if (catalog.GetArrayElementAtIndex(i).objectReferenceValue == note)
+                return true;
+        return false;
     }
 
     private void Draw(string name) => EditorGUILayout.PropertyField(serializedObject.FindProperty(name), true);

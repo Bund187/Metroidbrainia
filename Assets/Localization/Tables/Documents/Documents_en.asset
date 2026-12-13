@@ -202,6 +202,14 @@ MonoBehaviour:
     m_Localized: "Turning on the water tap won\u2019t be a problem; the hard part will be putting the plug in the bathtub. I don\u2019t know if I\u2019m ready for this, but I have to do it. I have to do it for Mom."
     m_Metadata:
       m_Items: []
+  - m_Id: 20679996316409856
+    m_Localized: Reception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20680216265711616
+    m_Localized: A small room as a house reception.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

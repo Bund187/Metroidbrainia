@@ -8,11 +8,16 @@ namespace Metroidbrainia
         [SerializeField] private MapJournalState journalState;
         [SerializeField] private MapDiscoveryDefinition[] discoveries = new MapDiscoveryDefinition[0];
 
+        [SerializeField] private NotebookNote[] normalNotes = new NotebookNote[0];
+
         public void Discover()
         {
             if (journalState == null || discoveries == null)
                 return;
-            journalState.DiscoverDiscoveries(discoveries);
+            if (normalNotes.Length == 0)
+                journalState.DiscoverDiscoveries(discoveries);
+            else
+                journalState.GrantNotebookKnowledge(discoveries, normalNotes);
         }
     }
 }

@@ -202,6 +202,14 @@ MonoBehaviour:
     m_Localized: "Abrir el grifo no ser\xE1 problema, lo dificil ser\xE1 poner el tap\xF3n. No se si estoy preparada para esto pero he de hacerlo. He de hacerlo por mam\xE1. "
     m_Metadata:
       m_Items: []
+  - m_Id: 20679996316409856
+    m_Localized: "Recepci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20680216265711616
+    m_Localized: "Una peque\xF1a sala que hace de recepci\xF3n de la casa."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

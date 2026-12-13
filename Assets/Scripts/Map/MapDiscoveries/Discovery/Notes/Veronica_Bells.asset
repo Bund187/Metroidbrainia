@@ -10,38 +10,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7edd5450ea1904b478c53bbbda7eeb2a, type: 3}
-  m_Name: ObservationTest_Narrative
+  m_Name: Veronica_Bells
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.NotebookNote
-  id: ObservationTest_Narrative
-  topicId: topic-04
+  id: vero_bells_note
+  topicId: topic-01
   text:
     m_TableReference:
-      m_TableCollectionName: UI
+      m_TableCollectionName: GUID:e893ccbd4186e8f4f96f4f81728f8288
     m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: debug.observation.noteA
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
-  original: {fileID: 0}
-  unlockMode: 1
-  discoveries: []
-  discoveryMode: 0
-  discoveryMinimum: 1
-  prerequisites: []
-  noteMode: 0
-  noteMinimum: 1
-  strikeThrough: []
-  condense: []
-  newTopicTitle:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 13457776640
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  unlockMode: 1
+  requiredNotes: []
   references:
     version: 2
     RefIds: []

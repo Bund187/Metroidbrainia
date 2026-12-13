@@ -28,6 +28,9 @@ namespace Metroidbrainia
                     data.version = SaveGameData.CurrentVersion;
                 if (!Validate(data, out string error))
                     throw new InvalidDataException(error);
+                // Older test sessions could contain definitions that have since been removed.
+                data.map.discoveries.RemoveAll(entry => entry.id == "ObservationTest_Gameplay"
+                    || entry.id == "ObservationTest_MixedDiscovery");
                 return data;
             }
             catch (Exception error)

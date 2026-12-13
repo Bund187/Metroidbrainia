@@ -269,7 +269,7 @@ GameObject:
   - component: {fileID: 3395187524242272557}
   - component: {fileID: 5230376581234365262}
   m_Layer: 0
-  m_Name: A - Direct note
+  m_Name: A - Veronica Bells
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -300,14 +300,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 5148457712062446028}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49698d7561269e94bbc76ee31a704480, type: 3}
+  m_Script: {fileID: 11500000, guid: a359813901326484d98c91f0da815732, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.EnvironmentalObservationTarget
-  maximumDistance: 2
-  observationDuration: 1
+  maximumDistance: 3
+  observationDuration: 0.6
   discoveries: []
-  directNotes:
-  - {fileID: 11400000, guid: a5d0d9ab32027724ebb614472f65b388, type: 2}
+  normalNotes:
+  - {fileID: 11400000, guid: a50545d07c9825b4dad7336d48b65020, type: 2}
 --- !u!1 &7796949521663357575
 GameObject:
   m_ObjectHideFlags: 0
@@ -319,7 +319,7 @@ GameObject:
   - component: {fileID: 5475282367589876357}
   - component: {fileID: 2017438953620097720}
   m_Layer: 0
-  m_Name: B - Discovery
+  m_Name: B - Veronica Complains
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -350,14 +350,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 7796949521663357575}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49698d7561269e94bbc76ee31a704480, type: 3}
+  m_Script: {fileID: 11500000, guid: a359813901326484d98c91f0da815732, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.EnvironmentalObservationTarget
-  maximumDistance: 2
-  observationDuration: 1
-  discoveries:
-  - {fileID: 11400000, guid: 9543681479ad179478debd9f5eb2dd21, type: 2}
-  directNotes: []
+  maximumDistance: 3
+  observationDuration: 0.6
+  discoveries: []
+  normalNotes:
+  - {fileID: 11400000, guid: a5d0d9ab32027724ebb614472f65b388, type: 2}
 --- !u!1 &8702575426243998006
 GameObject:
   m_ObjectHideFlags: 0
@@ -369,7 +369,7 @@ GameObject:
   - component: {fileID: 480659170501376877}
   - component: {fileID: 6757163069054846477}
   m_Layer: 0
-  m_Name: C - Discovery and direct note
+  m_Name: C - Veronica Medical Report
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -400,14 +400,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 8702575426243998006}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 49698d7561269e94bbc76ee31a704480, type: 3}
+  m_Script: {fileID: 11500000, guid: a359813901326484d98c91f0da815732, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.EnvironmentalObservationTarget
-  maximumDistance: 2
-  observationDuration: 1
-  discoveries:
-  - {fileID: 11400000, guid: a30142377a109fd44bbf4c626ef218b6, type: 2}
-  directNotes:
+  maximumDistance: 3
+  observationDuration: 0.6
+  discoveries: []
+  normalNotes:
   - {fileID: 11400000, guid: d9c0b953cc1d17b4e8174c464b53e585, type: 2}
 --- !u!1 &9201129044693821781
 GameObject:

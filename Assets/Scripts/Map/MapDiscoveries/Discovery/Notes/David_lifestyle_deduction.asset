@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7edd5450ea1904b478c53bbbda7eeb2a, type: 3}
   m_Name: David_lifestyle_deduction
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.NotebookNote
-  id: vero_illness_deduction
+  id: david_lifestyle_deduction
   topicId: topic-01
   text:
     m_TableReference:
@@ -23,16 +23,8 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  original: {fileID: 0}
-  unlockMode: 0
-  discoveries: []
-  discoveryMode: 0
-  discoveryMinimum: 1
-  prerequisites: []
-  noteMode: 0
-  noteMinimum: 1
-  strikeThrough: []
-  condense: []
+  unlockMode: 1
+  requiredNotes: []
   newTopicTitle:
     m_TableReference:
       m_TableCollectionName: 

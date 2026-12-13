@@ -9,30 +9,29 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 540fece87b151bc40b353e7fa59a6376, type: 3}
-  m_Name: ObservationTest_MixedDiscovery
-  m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.MapDiscoveryDefinition
-  id: ObservationTest_MixedDiscovery
+  m_Script: {fileID: 11500000, guid: a90514e2fe6db614dbf36705be83cddf, type: 3}
+  m_Name: Reception
+  m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.MapRoomDefinition
+  id: receptionroom
   displayName:
     m_TableReference:
-      m_TableCollectionName: UI
+      m_TableCollectionName: GUID:f2215fb2d27c6d647a8602d4ad61d5a6
     m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: debug.observation.titleC
+      m_KeyId: 20679996316409856
+      m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
   summary:
     m_TableReference:
-      m_TableCollectionName: 
+      m_TableCollectionName: GUID:f2215fb2d27c6d647a8602d4ad61d5a6
     m_TableEntryReference:
-      m_KeyId: 0
+      m_KeyId: 20680216265711616
       m_Key: 
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  relatedRoom: {fileID: 0}
-  type: 0
+  initialVariant: {fileID: 0}
   references:
     version: 2
     RefIds: []

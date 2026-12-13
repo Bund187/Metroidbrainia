@@ -8976,7 +8976,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &160352180
 RectTransform:
   m_ObjectHideFlags: 0
@@ -9006,7 +9006,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 160352179}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -21117,7 +21117,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 348875613}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -27751,9 +27751,9 @@ RectTransform:
   - {fileID: 813257794}
   m_Father: {fileID: 854394174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 25, y: -10}
+  m_AnchorMin: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: -700, y: -10}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &447452917
@@ -31587,7 +31587,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &462861784
 RectTransform:
   m_ObjectHideFlags: 0
@@ -33741,7 +33741,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 497139126}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -43771,6 +43771,7 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 5ffa82fc5b5a5594bb1fffc631fe796e, type: 2}
+  normalNotes: []
 --- !u!1 &656867589
 GameObject:
   m_ObjectHideFlags: 0
@@ -45609,7 +45610,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 684144020}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -48610,6 +48611,7 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 5ffa82fc5b5a5594bb1fffc631fe796e, type: 2}
+  normalNotes: []
 --- !u!114 &751313581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51012,8 +51014,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 830, y: -15}
-  m_SizeDelta: {x: 320, y: 30}
+  m_AnchoredPosition: {x: 480, y: -45}
+  m_SizeDelta: {x: 180, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &813257795
 MonoBehaviour:
@@ -65568,7 +65570,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1001171797
 RectTransform:
   m_ObjectHideFlags: 0
@@ -65648,7 +65650,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1001171796}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -66674,7 +66676,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1032431640}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -72062,7 +72064,7 @@ GameObject:
   - component: {fileID: 1164315027}
   - component: {fileID: 1164315026}
   m_Layer: 5
-  m_Name: Room_ReadingRoom
+  m_Name: Room_ReceptionRoom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72108,7 +72110,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a9be71dbee3192d4489eb1789f9b7501, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 900a892d6f033864385d29254efaaf76, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -72130,7 +72132,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c46f2d0ad15f044d8708928218eacff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.MapRoomView
-  roomDefinition: {fileID: 11400000, guid: 77c4188468b2b6c4dbddc9584c18cc3c, type: 2}
+  roomDefinition: {fileID: 11400000, guid: c38d969a94a9c8b48902227aeddb3ef1, type: 2}
   roomImage: {fileID: 1164315025}
   canvasGroup: {fileID: 1164315027}
   interactionButtons:
@@ -72146,7 +72148,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1164315023}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -77348,6 +77350,7 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 192b60c3cee218648b1f2542a941f0b4, type: 2}
+  normalNotes: []
 --- !u!114 &1244140068
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -78172,6 +78175,8 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 20216af6b21560d4b931428bb7f76b45, type: 2}
+  normalNotes:
+  - {fileID: 11400000, guid: a50545d07c9825b4dad7336d48b65020, type: 2}
 --- !u!1 &1271999832
 GameObject:
   m_ObjectHideFlags: 0
@@ -79301,6 +79306,7 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 5ffa82fc5b5a5594bb1fffc631fe796e, type: 2}
+  normalNotes: []
 --- !u!114 &1308452787
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -84103,11 +84109,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 160352180}
+  - {fileID: 1758718633}
+  - {fileID: 1001171797}
   - {fileID: 348875614}
   - {fileID: 1164315024}
-  - {fileID: 1758718633}
   - {fileID: 1832677617}
-  - {fileID: 1001171797}
   - {fileID: 497139127}
   - {fileID: 684144021}
   - {fileID: 1032431641}
@@ -84115,7 +84121,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 332, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1428626921
@@ -101081,6 +101087,7 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 192b60c3cee218648b1f2542a941f0b4, type: 2}
+  normalNotes: []
 --- !u!114 &1710226938
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -103825,6 +103832,8 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 20216af6b21560d4b931428bb7f76b45, type: 2}
+  normalNotes:
+  - {fileID: 11400000, guid: a50545d07c9825b4dad7336d48b65020, type: 2}
 --- !u!114 &1721034800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -106381,7 +106390,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1758718633
 RectTransform:
   m_ObjectHideFlags: 0
@@ -106461,7 +106470,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1758718632}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -109047,7 +109056,8 @@ MonoBehaviour:
     indexTitle: {fileID: 348912120}
     topics:
     - id: topic-01
-      initialTitleKey: notes.topic.veronica
+      initialTitleKey: notes.titles.Pinknotebook
+      allowTitleChange: 1
       page: {fileID: 585661011}
       indexButton: {fileID: 1575643434}
       indexLabel: {fileID: 1575643432}
@@ -109057,7 +109067,8 @@ MonoBehaviour:
       content: {fileID: 1875814793}
       template: {fileID: 1460449057}
     - id: topic-02
-      initialTitleKey: notes.topic.david
+      initialTitleKey: notes.titles.Artnotebook
+      allowTitleChange: 1
       page: {fileID: 888946247}
       indexButton: {fileID: 459128515}
       indexLabel: {fileID: 459128513}
@@ -109067,7 +109078,8 @@ MonoBehaviour:
       content: {fileID: 872804059}
       template: {fileID: 363051352}
     - id: topic-03
-      initialTitleKey: notes.topic.morgan
+      initialTitleKey: notes.titles.Achitectnotebook
+      allowTitleChange: 1
       page: {fileID: 1474057457}
       indexButton: {fileID: 1322346823}
       indexLabel: {fileID: 1322346821}
@@ -109077,7 +109089,8 @@ MonoBehaviour:
       content: {fileID: 1913926098}
       template: {fileID: 1489720117}
     - id: topic-04
-      initialTitleKey: notes.topic.pictures
+      initialTitleKey: notes.titles.othernotes
+      allowTitleChange: 0
       page: {fileID: 1431186639}
       indexButton: {fileID: 375580992}
       indexLabel: {fileID: 375580990}
@@ -109087,6 +109100,7 @@ MonoBehaviour:
       content: {fileID: 1931227790}
       template: {fileID: 1719837649}
     charactersPerSecond: 45
+    deductionTransitionDelay: 1
   gamepadCursorSpeed: 900
   stickDeadzone: 0.15
 --- !u!114 &1782807421
@@ -109105,10 +109119,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a50545d07c9825b4dad7336d48b65020, type: 2}
   - {fileID: 11400000, guid: a5d0d9ab32027724ebb614472f65b388, type: 2}
   - {fileID: 11400000, guid: d9c0b953cc1d17b4e8174c464b53e585, type: 2}
-  - {fileID: 11400000, guid: 757ddd74c7b5c44419ddc28fd961fbea, type: 2}
-  - {fileID: 11400000, guid: 85f9c36381e086d44b35527b89d6e5f5, type: 2}
-  - {fileID: 11400000, guid: f99df55d1d1cd164fab3346909e28f02, type: 2}
-  - {fileID: 11400000, guid: e4a558c4dfb0e9c4192f1a0407ff2cd6, type: 2}
+  - {fileID: 11400000, guid: 98eb157e672ca9e4c84ad94b9d0ea774, type: 2}
 --- !u!114 &1782807422
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109162,8 +109173,6 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 20216af6b21560d4b931428bb7f76b45, type: 2}
   - {fileID: 11400000, guid: 5ffa82fc5b5a5594bb1fffc631fe796e, type: 2}
   - {fileID: 11400000, guid: 192b60c3cee218648b1f2542a941f0b4, type: 2}
-  - {fileID: 11400000, guid: 9543681479ad179478debd9f5eb2dd21, type: 2}
-  - {fileID: 11400000, guid: a30142377a109fd44bbf4c626ef218b6, type: 2}
   roomVariantDefinitions:
   - {fileID: 11400000, guid: 16c5a19e35ccda547a91d053b4f70d75, type: 2}
 --- !u!114 &1782807424
@@ -109175,9 +109184,21 @@ MonoBehaviour:
   m_GameObject: {fileID: 1782807418}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5448e8b946cfb2948b36ed8d8b496f7e, type: 3}
+  m_Script: {fileID: 11500000, guid: 3c0feb4fd39b5b4498708655e2c54041, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.EnvironmentalObservationDetector
+  gameplayCamera: {fileID: 997391488}
+  journal: {fileID: 1782807421}
+  player: {fileID: 1161620041}
+  handModes: {fileID: 2137798146}
+  pauseMenu: {fileID: 254542068}
+  mapScreen: {fileID: 1782807420}
+  worldLayers:
+    serializedVersion: 2
+    m_Bits: 19
+  searchDistance: 3
+  attentionAngle: 12
+  interruptionGrace: 0.15
 --- !u!1 &1784650826
 GameObject:
   m_ObjectHideFlags: 0
@@ -111501,7 +111522,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1832677616}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -114807,8 +114828,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 160, y: -15}
-  m_SizeDelta: {x: 320, y: 30}
+  m_AnchoredPosition: {x: 90, y: -45}
+  m_SizeDelta: {x: 180, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1898873663
 MonoBehaviour:
@@ -118101,6 +118122,8 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 20216af6b21560d4b931428bb7f76b45, type: 2}
+  normalNotes:
+  - {fileID: 11400000, guid: a50545d07c9825b4dad7336d48b65020, type: 2}
 --- !u!114 &1955464753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118623,6 +118646,8 @@ MonoBehaviour:
   journalState: {fileID: 1782807421}
   discoveries:
   - {fileID: 11400000, guid: 20216af6b21560d4b931428bb7f76b45, type: 2}
+  normalNotes:
+  - {fileID: 11400000, guid: a50545d07c9825b4dad7336d48b65020, type: 2}
 --- !u!114 &1970674404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -123624,8 +123649,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 495, y: -15}
-  m_SizeDelta: {x: 320, y: 30}
+  m_AnchoredPosition: {x: 285, y: -45}
+  m_SizeDelta: {x: 180, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2057270383
 MonoBehaviour:
@@ -130365,6 +130390,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 480659170501376877, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.461
+      objectReference: {fileID: 0}
+    - target: {fileID: 480659170501376877, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.457
+      objectReference: {fileID: 0}
+    - target: {fileID: 3395187524242272557, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0.788
+      objectReference: {fileID: 0}
+    - target: {fileID: 3395187524242272557, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.524
+      objectReference: {fileID: 0}
+    - target: {fileID: 3395187524242272557, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.09
+      objectReference: {fileID: 0}
     - target: {fileID: 4215252348591338813, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
       propertyPath: m_Name
       value: Environmental Observation Tests (enable for testing)
@@ -130372,6 +130417,14 @@ PrefabInstance:
     - target: {fileID: 4215252348591338813, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5475282367589876357, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.973
+      objectReference: {fileID: 0}
+    - target: {fileID: 5475282367589876357, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.418
       objectReference: {fileID: 0}
     - target: {fileID: 8797546634593878126, guid: 1fc33c57991a20949abc2159af953ac4, type: 3}
       propertyPath: m_LocalPosition.x

@@ -26,9 +26,7 @@ namespace Metroidbrainia
         [SerializeField] private NotebookNote[] notebookNotes = new NotebookNote[0];
 
         private NotebookState notebook;
-        public NotebookState Notebook => notebook ??= new NotebookState(notebookNotes,
-            GetComponent<SaveGameController>()?.DiscoveryDefinitions ?? Array.Empty<MapDiscoveryDefinition>(),
-            GetDiscoveryState, message => Debug.LogError(message, this));
+        public NotebookState Notebook => notebook ??= new NotebookState(notebookNotes, message => Debug.LogError(message, this));
 
         public bool WasRestored { get; private set; }
 
@@ -115,7 +113,6 @@ namespace Metroidbrainia
             resolvedDiscoveries.UnionWith(restoredResolved);
             discoveryOrder.AddRange(ordered.Values);
             Notebook.Restore(progress.notebook);
-            Notebook.EvaluateRestoredRequirements();
             WasRestored = true;
             return true;
         }
@@ -186,7 +183,6 @@ namespace Metroidbrainia
             if (!TryAddDiscovery(discovery))
                 return false;
 
-            Notebook.Grant(new[] { discovery }, Array.Empty<NotebookNote>());
             DiscoveryStateChanged?.Invoke(discovery, MapEntryState.PendingReveal);
             return true;
         }
@@ -194,22 +190,32 @@ namespace Metroidbrainia
         public void DiscoverDiscoveries(IReadOnlyList<MapDiscoveryDefinition> discoveries) =>
             GrantKnowledge(discoveries, Array.Empty<NotebookNote>(), requireCatalog: false);
 
-        public void GrantNotebookKnowledge(IReadOnlyList<MapDiscoveryDefinition> discoveries, IReadOnlyList<NotebookNote> directNotes) =>
-            GrantKnowledge(discoveries, directNotes, requireCatalog: true);
+        public void GrantNotebookKnowledge(IReadOnlyList<MapDiscoveryDefinition> discoveries, IReadOnlyList<NotebookNote> normalNotes) =>
+            GrantKnowledge(discoveries, normalNotes, requireCatalog: true);
 
-        private void GrantKnowledge(IReadOnlyList<MapDiscoveryDefinition> discoveries, IReadOnlyList<NotebookNote> directNotes,
+        private void GrantKnowledge(IReadOnlyList<MapDiscoveryDefinition> discoveries, IReadOnlyList<NotebookNote> normalNotes,
             bool requireCatalog)
         {
             var newlyDiscovered = new List<MapDiscoveryDefinition>();
             foreach (var discovery in discoveries)
-                if ((!requireCatalog || Notebook.CanGrantDiscovery(discovery)) && TryAddDiscovery(discovery))
+                if ((!requireCatalog || CanGrantDiscovery(discovery)) && TryAddDiscovery(discovery))
                     newlyDiscovered.Add(discovery);
 
-            if (newlyDiscovered.Count == 0 && directNotes.Count == 0)
+            if (newlyDiscovered.Count == 0 && normalNotes.Count == 0)
                 return;
-            Notebook.Grant(newlyDiscovered, directNotes);
+            Notebook.Grant(normalNotes);
             foreach (var discovery in newlyDiscovered)
                 DiscoveryStateChanged?.Invoke(discovery, MapEntryState.PendingReveal);
+        }
+
+        internal bool CanGrantDiscovery(MapDiscoveryDefinition discovery, Action<string> diagnostics = null)
+        {
+            var definitions = GetComponent<SaveGameController>()?.DiscoveryDefinitions;
+            if (discovery != null && definitions != null && Array.IndexOf(definitions, discovery) >= 0)
+                return true;
+            (diagnostics ?? (message => Debug.LogError(message, this)))(
+                $"Discovery '{(discovery == null ? "(missing)" : discovery.name)}' must be registered in the save catalog.");
+            return false;
         }
 
         private bool TryAddDiscovery(MapDiscoveryDefinition discovery)

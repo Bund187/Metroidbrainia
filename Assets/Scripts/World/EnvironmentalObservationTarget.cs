@@ -6,10 +6,11 @@ namespace Metroidbrainia
     [DisallowMultipleComponent]
     public sealed class EnvironmentalObservationTarget : MonoBehaviour
     {
-        [SerializeField, Min(0.01f)] private float maximumDistance = 2f;
-        [SerializeField, Min(0.01f)] private float observationDuration = 1f;
+        [SerializeField, Min(0.01f)] private float maximumDistance = 3f;
+        [SerializeField, Min(0.01f)] private float observationDuration = 0.6f;
         [SerializeField] private MapDiscoveryDefinition[] discoveries = Array.Empty<MapDiscoveryDefinition>();
-        [SerializeField] private NotebookNote[] directNotes = Array.Empty<NotebookNote>();
+        [UnityEngine.Serialization.FormerlySerializedAs("normalNotes")]
+        [SerializeField] private NotebookNote[] normalNotes = Array.Empty<NotebookNote>();
 
         private bool geometryValid;
         private bool knowledgeChecked;
@@ -24,9 +25,9 @@ namespace Metroidbrainia
             geometryValid = ValidPositive(maximumDistance) && ValidPositive(observationDuration);
             if (!geometryValid)
                 Report("Maximum Distance and Observation Duration must be positive finite values.");
-            if (discoveries.Length == 0 && directNotes.Length == 0)
+            if (discoveries.Length == 0 && normalNotes.Length == 0)
             {
-                Report("Assign at least one Discovery or Direct Note.");
+                Report("Assign at least one Discovery or Normal Note.");
                 geometryValid = false;
             }
 
@@ -54,9 +55,9 @@ namespace Metroidbrainia
                 knowledgeChecked = true;
                 knowledgeValid = true;
                 foreach (var discovery in discoveries)
-                    knowledgeValid &= journal.Notebook.CanGrantDiscovery(discovery, Report);
-                foreach (var note in directNotes)
-                    knowledgeValid &= journal.Notebook.CanGrantDirectNote(note, Report);
+                    knowledgeValid &= journal.CanGrantDiscovery(discovery, Report);
+                foreach (var note in normalNotes)
+                    knowledgeValid &= journal.Notebook.CanGrantNormalNote(note, Report);
             }
             if (!knowledgeValid)
                 return false;
@@ -64,13 +65,13 @@ namespace Metroidbrainia
             foreach (var discovery in discoveries)
                 if (journal.GetDiscoveryState(discovery) == MapEntryState.Undiscovered)
                     return true;
-            foreach (var note in directNotes)
+            foreach (var note in normalNotes)
                 if (!journal.Notebook.IsUnlocked(note))
                     return true;
             return false;
         }
 
-        internal void Grant(MapJournalState journal) => journal.GrantNotebookKnowledge(discoveries, directNotes);
+        internal void Grant(MapJournalState journal) => journal.GrantNotebookKnowledge(discoveries, normalNotes);
 
         private void Report(string message) => Debug.LogError($"Observation target '{name}': {message}", this);
         private static bool ValidPositive(float value) => value > 0f && !float.IsInfinity(value);

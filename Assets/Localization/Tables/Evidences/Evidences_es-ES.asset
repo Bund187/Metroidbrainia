@@ -23,11 +23,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 285465653895168
-    m_Localized: "Parece que la autora del cuaderno rosa estaba enferma. Apenas pod\xEDa moverse y necesitaba que su madre la ayudase."
+    m_Localized: "Parece que la autora del cuaderno rosa se llama Ver\xF3nica. Estaba enferma, apenas pod\xEDa moverse y necesitaba que su madre la ayudase."
     m_Metadata:
       m_Items: []
   - m_Id: 288336675954688
-    m_Localized: "He encontrado varias fotograf\xEDas de viajes y recibos de restaurantes. Parece que David disfrutaba bastante de su tiempo libre."
+    m_Localized: "En una p\xE1gina de un cuaderno rosa, una ni\xF1a se queja de una enfermedad que padece. Considera que la vida es terriblemente injusta con ella y con su madre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3971734388752384
+    m_Localized: "He encontrado un reporte m\xE9dico a nombre de Ver\xF3nica. Parece que sufr\xEDa una enfermedad degenerativa que le imped\xEDa moverse, cada vez estaba peor."
     m_Metadata:
       m_Items: []
   references:

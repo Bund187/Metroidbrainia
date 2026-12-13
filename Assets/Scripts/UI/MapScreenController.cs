@@ -98,7 +98,7 @@ namespace Metroidbrainia
             mapTabButton.onClick.AddListener(ShowMapTab);
             discoveryTabButton.onClick.AddListener(ShowDiscoveriesTab);
             contentRaycaster = canvas.GetComponent<GraphicRaycaster>();
-            notebook.Initialize(SelectNotesTab, ShowNotesIndex);
+            notebook.Initialize(SelectNotesTab, ShowNotesIndex, SetContentInteractionBlocked);
             initialized = true;
             ApplyTab();
             mapRoot.SetActive(false);
@@ -106,7 +106,7 @@ namespace Metroidbrainia
 
         private void Update()
         {
-            if (!initialized || !Application.isFocused)
+            if (!initialized)
                 return;
 
             if (IsOpen && (pauseController == null || !pauseController.isActiveAndEnabled
@@ -115,6 +115,15 @@ namespace Metroidbrainia
                 CleanupWithoutResume();
                 return;
             }
+
+            if (IsOpen && !mapRoot.activeInHierarchy)
+            {
+                FinishClose();
+                return;
+            }
+
+            if (!Application.isFocused)
+                return;
 
             if (toggleMap.WasPressedThisFrame())
             {
@@ -158,6 +167,7 @@ namespace Metroidbrainia
             if (!IsOpen || mapCursor == null || cursorBounds == null)
                 return;
 
+            bool wasBlocked = IsContentInteractionBlocked;
             if (CurrentTab == MapTab.Notes)
             {
                 float scroll = !IsContentInteractionBlocked && Application.isFocused ? scrollNotes.ReadValue<float>() : 0f;
@@ -167,7 +177,7 @@ namespace Metroidbrainia
             ApplyCursorPosition();
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = false;
-            if (!IsContentInteractionBlocked && Application.isFocused && submit.WasPressedThisFrame())
+            if (!wasBlocked && !IsContentInteractionBlocked && Application.isFocused && submit.WasPressedThisFrame())
                 SubmitButtonUnderCursor();
         }
 
@@ -221,7 +231,7 @@ namespace Metroidbrainia
                 return;
 
             IsOpen = true;
-            NotebookNote pending = notebook.ConsumePending();
+            NotebookNote pending = notebook.PendingOpen;
             if (pending != null)
                 CurrentTab = MapTab.Notes;
             ApplyTab();
@@ -243,7 +253,11 @@ namespace Metroidbrainia
         {
             if (!IsOpen || IsContentInteractionBlocked)
                 return;
+            FinishClose();
+        }
 
+        private void FinishClose()
+        {
             IsOpen = false;
             notebook.ResetToIndex();
             MapClosed?.Invoke();
@@ -262,6 +276,7 @@ namespace Metroidbrainia
             IsContentInteractionBlocked = blocked;
             if (blocked)
             {
+                EventSystem.current?.SetSelectedGameObject(null);
                 mapTabWasInteractable = mapTabButton != null && mapTabButton.interactable;
                 discoveryTabWasInteractable = discoveryTabButton != null && discoveryTabButton.interactable;
                 notesTabWasInteractable = notebook.IsInteractable;
@@ -290,7 +305,7 @@ namespace Metroidbrainia
         {
             if (!IsOpen || IsContentInteractionBlocked || !notebook.Available)
                 return;
-            notebook.ConsumePending();
+            notebook.ClearPendingOpen();
             ShowNotesIndex();
         }
 

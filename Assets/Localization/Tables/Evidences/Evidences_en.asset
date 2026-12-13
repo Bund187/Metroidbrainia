@@ -23,11 +23,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 285465653895168
-    m_Localized: It seems the author of the pink notebook was ill. She could barely move and needed her mother's help.
+    m_Localized: "It seems that the author of the pink notebook is named Ver\xF3nica. She was sick, could barely move, and needed her mother's help."
     m_Metadata:
       m_Items: []
   - m_Id: 288336675954688
-    m_Localized: I've found several travel photos and restaurant receipts. David seems to have enjoyed his leisure time quite a bit.
+    m_Localized: On a page in a pink notebook, a girl complains about an illness she has. She sees life as terribly unfair to her and her mother.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3971734388752384
+    m_Localized: "I found a medical report in Ver\xF3nica's name. It seems she had a degenerative disease that prevented her from moving; her condition was getting worse and worse."
     m_Metadata:
       m_Items: []
   references:

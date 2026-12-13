@@ -6,79 +6,70 @@ namespace Metroidbrainia
 {
     public sealed class NotebookState
     {
-        private readonly Dictionary<string, NotebookNote> notes;
-        private readonly NotebookNote[] rules;
-        private readonly Dictionary<string, MapDiscoveryDefinition> discoveries;
-        private readonly Func<MapDiscoveryDefinition, MapEntryState> discoveryState;
+        private readonly Dictionary<string, NotebookNote> notes = new Dictionary<string, NotebookNote>(StringComparer.Ordinal);
+        private readonly NotebookNote[] automatic;
         private readonly Action<string> reportError;
-        private readonly Dictionary<NotebookNote, bool> validNotes = new Dictionary<NotebookNote, bool>();
         private readonly Dictionary<string, NotebookNoteProgress> unlocked = new Dictionary<string, NotebookNoteProgress>(StringComparer.Ordinal);
         private NotebookProgress progress = new NotebookProgress();
 
         public event Action Changed;
         public event Action NotesUnlocked;
 
-        public NotebookState(NotebookNote[] noteDefinitions,
-            MapDiscoveryDefinition[] discoveryDefinitions, Func<MapDiscoveryDefinition, MapEntryState> discoveryState,
-            Action<string> reportError)
+        public NotebookState(NotebookNote[] definitions, Action<string> reportError)
         {
-            this.discoveryState = discoveryState;
             this.reportError = reportError;
-            notes = Catalog(noteDefinitions, entry => entry.Id, reportError);
-            discoveries = Catalog(discoveryDefinitions, entry => entry.Id, reportError);
-            var path = new List<NotebookNote>();
-            rules = noteDefinitions.Where(note => note != null && Registered(notes, note, note.Id)
-                && ValidateNote(note, path) && note.UnlockMode == NotebookUnlockMode.Requirements).ToArray();
-        }
-
-        internal void Grant(IReadOnlyList<MapDiscoveryDefinition> newlyDiscovered, IReadOnlyList<NotebookNote> directNotes)
-        {
-            NotebookNote original = null;
-            foreach (var note in directNotes)
+            var catalog = new List<NotebookNote>();
+            foreach (var note in definitions)
             {
-                if (CanGrantDirectNote(note, reportError) && Unlock(note))
-                    original ??= note;
+                if (note == null || string.IsNullOrWhiteSpace(note.Id) || !notes.TryAdd(note.Id, note))
+                {
+                    reportError("The Notebook Notes catalog contains a missing note or an empty or duplicate ID.");
+                    continue;
+                }
+                catalog.Add(note);
             }
 
-            if (newlyDiscovered.Count > 0)
+            var validAutomatic = new List<NotebookNote>();
+            foreach (var note in catalog.Where(note => note.UnlockMode == NotebookUnlockMode.Automatic))
             {
-                foreach (var note in rules)
-                    if (AccompaniesDiscovery(note, newlyDiscovered) && Unlock(note))
-                        original ??= note;
+                string error = note.ValidateRequirements(IsRegistered);
+                if (error == null)
+                    validAutomatic.Add(note);
+                else
+                    reportError($"Notebook note '{note.name}': {error}");
             }
-            if (original != null || newlyDiscovered.Count > 0)
-                EvaluateAndNotify(original, true);
+            automatic = validAutomatic.ToArray();
         }
 
-        internal bool CanGrantDiscovery(MapDiscoveryDefinition discovery, Action<string> diagnostics = null)
+        private bool IsRegistered(NotebookNote note) =>
+            !string.IsNullOrWhiteSpace(note.Id) && notes.TryGetValue(note.Id, out var registered) && registered == note;
+
+        internal bool CanGrantNormalNote(NotebookNote note, Action<string> diagnostics)
         {
-            if (discovery != null && Registered(discoveries, discovery, discovery.Id))
+            if (note != null && note.UnlockMode == NotebookUnlockMode.Normal && IsRegistered(note))
                 return true;
-            (diagnostics ?? reportError)($"Discovery '{(discovery == null ? "(missing)" : discovery.name)}' must be registered in the save catalog.");
+            diagnostics($"Notebook note '{(note == null ? "(missing)" : note.name)}' must be Normal and registered in the Notebook Notes catalog.");
             return false;
         }
 
-        internal bool CanGrantDirectNote(NotebookNote note, Action<string> diagnostics)
+        internal void Grant(IReadOnlyList<NotebookNote> normalNotes)
         {
-            if (note != null && note.UnlockMode == NotebookUnlockMode.Direct
-                && validNotes.TryGetValue(note, out bool valid) && valid)
-                return true;
-            if (note == null)
-                diagnostics("Missing direct note reference.");
-            else if (note.UnlockMode != NotebookUnlockMode.Direct)
-                diagnostics($"Notebook note '{note.name}': only Direct notes can be granted by an interaction.");
-            else
-                diagnostics($"Notebook note '{note.name}' must be valid and registered in the Notebook Notes catalog.");
-            return false;
+            NotebookNote first = null;
+            foreach (var note in normalNotes)
+                if (CanGrantNormalNote(note, reportError) && Unlock(note))
+                    first ??= note;
+
+            if (first != null)
+            {
+                progress.pendingOpenNoteId = first.Id;
+                Changed?.Invoke();
+                NotesUnlocked?.Invoke();
+            }
         }
-
-        internal bool IsUnlocked(NotebookNote note) => unlocked.ContainsKey(note.Id);
-
-        internal void EvaluateRestoredRequirements() => EvaluateAndNotify(null, false);
 
         private bool Unlock(NotebookNote note)
         {
-            if (unlocked.ContainsKey(note.Id))
+            if (IsUnlocked(note))
                 return false;
             var entry = new NotebookNoteProgress { id = note.Id };
             unlocked.Add(note.Id, entry);
@@ -86,202 +77,82 @@ namespace Metroidbrainia
             return true;
         }
 
-        private void EvaluateAndNotify(NotebookNote original, bool notify)
-        {
-            NotebookNote latestDeduction = null;
-            bool advanced;
-            do
-            {
-                advanced = false;
-                foreach (var note in rules)
-                {
-                    if (unlocked.ContainsKey(note.Id) || !RequirementsMet(note) || !Unlock(note))
-                        continue;
-                    advanced = true;
-                    latestDeduction = note;
-                }
-            } while (advanced);
+        internal bool IsUnlocked(NotebookNote note) => unlocked.ContainsKey(note.Id);
 
-            if (!notify)
-                return;
-            NotebookNote destination = original ?? latestDeduction;
-            if (destination != null)
-                progress.pendingOpenNoteId = destination.Id;
-            if (destination == null)
-                return;
-            Changed?.Invoke();
-            NotesUnlocked?.Invoke();
-        }
+        internal HashSet<NotebookNote> StruckNotes() => automatic.Where(IsUnlocked)
+            .SelectMany(note => note.RequiredNotes)
+            .Where(requirement => requirement.StrikeThrough)
+            .Select(requirement => requirement.Note).ToHashSet();
 
-        private static bool AccompaniesDiscovery(NotebookNote note, IReadOnlyList<MapDiscoveryDefinition> newlyDiscovered)
-        {
-            if (note.Prerequisites.Length > 0)
-                return false;
-            return note.Discoveries.Length == 1 && newlyDiscovered.Contains(note.Discoveries[0]);
-        }
-
-
-        public IEnumerable<NotebookNote> NotesInOrder()
-        {
-            foreach (var entry in progress.notes)
-            {
-                if (notes.TryGetValue(entry.id, out var note))
-                    yield return note;
-            }
-        }
+        public IEnumerable<NotebookNote> NotesInOrder() => progress.notes.Select(entry => notes[entry.id]);
 
         public bool IsRead(NotebookNote note) => unlocked.TryGetValue(note.Id, out var entry) && entry.read;
 
-        public void MarkRead(NotebookNote note)
+        public NotebookNote MarkRead(NotebookNote note)
         {
             if (!unlocked.TryGetValue(note.Id, out var entry) || entry.read)
-                return;
+                return null;
+
             entry.read = true;
+            if (progress.pendingOpenNoteId == note.Id)
+                progress.pendingOpenNoteId = null;
+
+            NotebookNote first = null;
+            if (note.UnlockMode == NotebookUnlockMode.Normal)
+            {
+                foreach (var deduction in automatic)
+                {
+                    if (IsUnlocked(deduction) || !deduction.RequiredNotes.Any(requirement => requirement.Note == note)
+                        || !deduction.RequiredNotes.All(requirement => IsRead(requirement.Note)))
+                        continue;
+                    Unlock(deduction);
+                    first ??= deduction;
+                }
+            }
+
+            if (first != null)
+                progress.pendingOpenNoteId = first.Id;
             Changed?.Invoke();
+            if (first != null)
+                NotesUnlocked?.Invoke();
+            return first;
         }
 
-        public NotebookNote ConsumePendingOpen()
+        public NotebookNote PendingOpen => !string.IsNullOrEmpty(progress.pendingOpenNoteId)
+            && notes.TryGetValue(progress.pendingOpenNoteId, out var note) ? note : null;
+
+        public void ClearPendingOpen()
         {
-            var id = progress.pendingOpenNoteId;
-            if (string.IsNullOrEmpty(id))
-                return null;
+            if (progress.pendingOpenNoteId == null)
+                return;
             progress.pendingOpenNoteId = null;
             Changed?.Invoke();
-            return notes.TryGetValue(id, out var note) ? note : null;
         }
 
-        public NotebookProgress Capture() => Copy(progress);
+        public NotebookProgress Capture() => new NotebookProgress
+        {
+            notes = progress.notes.Select(entry => new NotebookNoteProgress { id = entry.id, read = entry.read }).ToList(),
+            pendingOpenNoteId = progress.pendingOpenNoteId
+        };
 
         public void Restore(NotebookProgress saved)
         {
-            progress = saved == null ? new NotebookProgress() : Copy(saved);
-            if (!string.IsNullOrEmpty(progress.pendingOpenNoteId) && !notes.ContainsKey(progress.pendingOpenNoteId))
-                progress.pendingOpenNoteId = null;
+            progress = new NotebookProgress();
             unlocked.Clear();
-            foreach (var entry in progress.notes)
-                unlocked.Add(entry.id, entry);
-        }
-
-        private static NotebookProgress Copy(NotebookProgress source) => new NotebookProgress
-        {
-            notes = source.notes.Select(note => new NotebookNoteProgress { id = note.id, read = note.read }).ToList(),
-            pendingOpenNoteId = source.pendingOpenNoteId
-        };
-
-        private bool RequirementsMet(NotebookNote note) =>
-            MeetsGroup(note.Discoveries, note.DiscoveryMode, note.DiscoveryMinimum, entry =>
-                discoveryState(entry) is MapEntryState.PendingReveal or MapEntryState.Revealed)
-            && MeetsGroup(note.Prerequisites, note.NoteMode, note.NoteMinimum, entry => unlocked.ContainsKey(entry.Id));
-
-        private static bool MeetsGroup<T>(T[] entries, NotebookRequirementMode mode, int minimum, Func<T, bool> hasKnowledge) =>
-            entries.Length == 0 || (mode == NotebookRequirementMode.All
-                ? entries.All(hasKnowledge) : entries.Count(hasKnowledge) >= minimum);
-
-        private bool ValidateNote(NotebookNote note, List<NotebookNote> path)
-        {
-            if (validNotes.TryGetValue(note, out bool valid))
-                return valid;
-            if (path.Contains(note))
-                return Error(note, "Notebook Notes", $"Circular dependency: {string.Join(" -> ", path.Select(entry => entry.name).Append(note.name))}.");
-
-            path.Add(note);
-            valid = ValidateFields(note);
-            foreach (var prerequisite in note.Prerequisites)
+            if (saved == null)
+                return;
+            foreach (var entry in saved.notes)
             {
-                if (prerequisite == null || prerequisite == note || !Registered(notes, prerequisite, prerequisite.Id))
+                if (!notes.TryGetValue(entry.id, out var note) || !Unlock(note))
                     continue;
-                if (!ValidateNote(prerequisite, path))
-                    valid &= Error(note, "Notebook Notes", $"Prerequisite '{prerequisite.name}' has invalid requirements.");
+                unlocked[entry.id].read = entry.read;
             }
-            path.RemoveAt(path.Count - 1);
-            validNotes.Add(note, valid);
-            return valid;
-        }
 
-        private bool ValidateFields(NotebookNote note)
-        {
-            bool valid = true;
-            if (string.IsNullOrWhiteSpace(note.TopicId))
-                valid &= Error(note, "Topic Id", "Assign a topic ID.");
-            if (note.Text.IsEmpty)
-                valid &= Error(note, "Text", "Assign a localized string.");
-
-            bool hasRequirements = note.Discoveries.Length > 0 || note.Prerequisites.Length > 0;
-            if (note.UnlockMode == NotebookUnlockMode.Direct)
-                return (!hasRequirements
-                    || Error(note, "Unlock Mode", "Direct notes must have empty requirement lists.")) && valid;
-            if (note.UnlockMode != NotebookUnlockMode.Requirements)
-                return Error(note, "Unlock Mode", "Unknown unlock mode.");
-            if (!hasRequirements)
-                return Error(note, "Requirements", "Assign at least one Discovery or Notebook Note.");
-
-            valid &= ValidateGroup(note, "Discoveries", note.Discoveries, note.DiscoveryMode, note.DiscoveryMinimum,
-                entry => Registered(discoveries, entry, entry.Id));
-            valid &= ValidateGroup(note, "Notebook Notes", note.Prerequisites, note.NoteMode, note.NoteMinimum,
-                entry => Registered(notes, entry, entry.Id));
-            return valid;
-        }
-
-        private bool ValidateGroup<T>(NotebookNote note, string field, T[] entries, NotebookRequirementMode mode,
-            int minimum, Func<T, bool> registered) where T : UnityEngine.Object
-        {
-            if (entries.Length == 0)
-                return true;
-            bool valid = true;
-            var distinct = new HashSet<T>();
-            for (int i = 0; i < entries.Length; i++)
-            {
-                T entry = entries[i];
-                string item = $"{field} [{i}]";
-                if (entry == null)
-                    valid &= Error(note, item, "Missing reference.");
-                else if (entry == (UnityEngine.Object)note)
-                    valid &= Error(note, item, "A note cannot require itself.");
-                else if (!registered(entry))
-                    valid &= Error(note, item, $"'{entry.name}' is outside its catalog or has a conflicting ID.");
-                else if (!distinct.Add(entry))
-                    valid &= Error(note, item, $"Duplicate reference to '{entry.name}'.");
-            }
-            if (mode == NotebookRequirementMode.AtLeastN && (minimum < 1 || minimum > distinct.Count))
-                valid &= Error(note, field, $"Minimum {minimum} must be between 1 and {distinct.Count} distinct valid references.");
-            else if (mode != NotebookRequirementMode.All && mode != NotebookRequirementMode.AtLeastN)
-                valid &= Error(note, field, "Unknown requirement mode.");
-            return valid;
-        }
-
-        private bool Error(NotebookNote note, string field, string message)
-        {
-            reportError($"Notebook note '{note.name}' ({note.Id}), {field}: {message}");
-            return false;
-        }
-
-
-        private static bool Registered<T>(Dictionary<string, T> catalog, T entry, string id) =>
-            !string.IsNullOrWhiteSpace(id) && catalog.TryGetValue(id, out var registered)
-            && EqualityComparer<T>.Default.Equals(registered, entry);
-
-        private static Dictionary<string, T> Catalog<T>(T[] definitions, Func<T, string> id, Action<string> reportError)
-            where T : UnityEngine.Object
-        {
-            var catalog = new Dictionary<string, T>(StringComparer.Ordinal);
-            var duplicates = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var definition in definitions)
-            {
-                if (definition == null)
-                    continue;
-                string key = id(definition);
-                if (string.IsNullOrWhiteSpace(key) || duplicates.Contains(key))
-                {
-                    reportError($"Empty or duplicate notebook ID '{key}' on {definition.name}.");
-                    continue;
-                }
-                if (catalog.TryAdd(key, definition))
-                    continue;
-                catalog.Remove(key);
-                duplicates.Add(key);
-                reportError($"Duplicate notebook ID '{key}' on {definition.name}.");
-            }
-            return catalog;
+            if (!string.IsNullOrEmpty(saved.pendingOpenNoteId) && unlocked.ContainsKey(saved.pendingOpenNoteId))
+                progress.pendingOpenNoteId = saved.pendingOpenNoteId;
+            else
+                progress.pendingOpenNoteId = progress.notes.FirstOrDefault(entry => !entry.read
+                    && notes[entry.id].UnlockMode == NotebookUnlockMode.Automatic)?.id;
         }
     }
 }
