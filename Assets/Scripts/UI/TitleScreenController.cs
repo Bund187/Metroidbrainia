@@ -34,7 +34,7 @@ namespace Metroidbrainia
 
         [Header("Loading")]
         [SerializeField] private GameObject loadingOverlay;
-        [SerializeField] private string gameplaySceneName = "Prototype";
+        [SerializeField] private string gameplaySceneName = "Prototype_3DIntegration";
 
         [Header("UI Input")]
         [SerializeField] private EventSystem eventSystem;

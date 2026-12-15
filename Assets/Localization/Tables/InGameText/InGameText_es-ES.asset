@@ -34,6 +34,10 @@ MonoBehaviour:
     m_Localized: si tienen refugios nucleares o conocen de alguien que los tenga, usenlos ....
     m_Metadata:
       m_Items: []
+  - m_Id: 8009963446558720
+    m_Localized: "Ve y mira aquello que est\xE1 oculto"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -13,6 +13,8 @@ namespace Metroidbrainia
         [SerializeField] private MapJournalState journalState;
         [SerializeField] private BellSequencePuzzle bellPuzzle;
         [SerializeField] private LightSwitchInteractable studioSwitch;
+        [Tooltip("Optional. Assign BathroomBathtub's puzzle controller to persist its completed state.")]
+        [SerializeField] private BathtubPuzzleController bathtubPuzzle;
         [Tooltip("Optional: derived from the Studio switch, never stored as separate progress.")]
         [SerializeField] private GameObject studioBlueprintTrigger;
         [Tooltip("Optional: enables Blueprint observation from the restored Studio switch without firing gameplay events.")]
@@ -21,6 +23,7 @@ namespace Metroidbrainia
         [Header("Definition Catalogs")]
         [SerializeField] private MapRoomDefinition[] roomDefinitions = new MapRoomDefinition[0];
         [SerializeField] private MapDiscoveryDefinition[] discoveryDefinitions = new MapDiscoveryDefinition[0];
+        internal MapDiscoveryDefinition[] DiscoveryDefinitions => discoveryDefinitions;
         [SerializeField] private MapRoomVariantDefinition[] roomVariantDefinitions = new MapRoomVariantDefinition[0];
 
         private readonly Dictionary<string, MapRoomDefinition> rooms = new Dictionary<string, MapRoomDefinition>(StringComparer.Ordinal);
@@ -65,6 +68,7 @@ namespace Metroidbrainia
                 }
                 bellPuzzle.RestoreSolvedState(data.world.bellPuzzleSolved);
                 studioSwitch.RestoreState(data.world.studioSwitchOn);
+                if (bathtubPuzzle != null) bathtubPuzzle.RestoreCompletedState(data.world.bathtubPuzzleCompleted);
             }
             ApplyBlueprintTriggerState();
             sessionActive = true;
@@ -124,7 +128,8 @@ namespace Metroidbrainia
             {
                 version = SaveGameData.CurrentVersion,
                 map = journalState.CaptureProgress(),
-                world = new WorldProgressData { bellPuzzleSolved = bellPuzzle.IsSolved, studioSwitchOn = studioSwitch.IsOn }
+                world = new WorldProgressData { bellPuzzleSolved = bellPuzzle.IsSolved, studioSwitchOn = studioSwitch.IsOn,
+                    bathtubPuzzleCompleted = bathtubPuzzle != null && bathtubPuzzle.IsCompleted }
             };
             if (!SaveGameService.Validate(data, out string error))
             {
@@ -146,6 +151,7 @@ namespace Metroidbrainia
         private void OnDiscoveryChanged(MapDiscoveryDefinition discovery, MapEntryState state) => dirty = true;
         private void OnResolutionChanged(MapDiscoveryDefinition discovery, bool resolved) => dirty = true;
         private void OnVariantChanged(MapRoomDefinition room, MapRoomVariantDefinition previous, MapRoomVariantDefinition current) => dirty = true;
+        private void OnNotebookChanged() => dirty = true;
         private void OnPuzzleSolved() => dirty = true;
 
         private void OnStudioSwitchChanged()
@@ -166,11 +172,13 @@ namespace Metroidbrainia
         {
             if (subscribed || !sessionActive)
                 return;
+            journalState.Notebook.Changed += OnNotebookChanged;
             journalState.RoomStateChanged += OnRoomChanged;
             journalState.DiscoveryStateChanged += OnDiscoveryChanged;
             journalState.DiscoveryResolutionChanged += OnResolutionChanged;
             journalState.RoomVariantChanged += OnVariantChanged;
             bellPuzzle.OnSolved.AddListener(OnPuzzleSolved);
+            if (bathtubPuzzle != null) bathtubPuzzle.OnCompleted.AddListener(OnPuzzleSolved);
             studioSwitch.OnTurnedOn.AddListener(OnStudioSwitchChanged);
             studioSwitch.OnTurnedOff.AddListener(OnStudioSwitchChanged);
             subscribed = true;
@@ -188,12 +196,14 @@ namespace Metroidbrainia
                 return;
             if (journalState != null)
             {
+                journalState.Notebook.Changed -= OnNotebookChanged;
                 journalState.RoomStateChanged -= OnRoomChanged;
                 journalState.DiscoveryStateChanged -= OnDiscoveryChanged;
                 journalState.DiscoveryResolutionChanged -= OnResolutionChanged;
                 journalState.RoomVariantChanged -= OnVariantChanged;
             }
             if (bellPuzzle != null) bellPuzzle.OnSolved.RemoveListener(OnPuzzleSolved);
+            if (bathtubPuzzle != null) bathtubPuzzle.OnCompleted.RemoveListener(OnPuzzleSolved);
             if (studioSwitch != null)
             {
                 studioSwitch.OnTurnedOn.RemoveListener(OnStudioSwitchChanged);

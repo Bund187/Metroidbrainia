@@ -34,6 +34,10 @@ MonoBehaviour:
     m_Localized: If you have nuclear shelters or know someone who does, use them....
     m_Metadata:
       m_Items: []
+  - m_Id: 8009963446558720
+    m_Localized: Go and see that what is hidden
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

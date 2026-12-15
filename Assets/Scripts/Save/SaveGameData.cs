@@ -6,7 +6,7 @@ namespace Metroidbrainia
     [Serializable]
     public sealed class SaveGameData
     {
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         public int version;
         public MapProgressData map;
         public WorldProgressData world;
@@ -17,6 +17,7 @@ namespace Metroidbrainia
     {
         public List<RoomProgressEntry> rooms = new List<RoomProgressEntry>();
         public List<DiscoveryProgressEntry> discoveries = new List<DiscoveryProgressEntry>();
+        public NotebookProgress notebook;
     }
 
     [Serializable]
@@ -43,5 +44,6 @@ namespace Metroidbrainia
     {
         public bool bellPuzzleSolved;
         public bool studioSwitchOn;
+        public bool bathtubPuzzleCompleted;
     }
 }

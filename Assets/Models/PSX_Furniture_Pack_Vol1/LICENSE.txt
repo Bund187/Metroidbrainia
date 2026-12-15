@@ -1,0 +1,19 @@
+PSX Furniture Pack Vol. 1 - by Ethan Dev (lil-qk)
+https://lil-qk.itch.io/psx-furniture-pack
+
+LICENSE (CC BY style, with one extra rule)
+
+You CAN:
+  - Use these assets for free in personal and commercial projects
+    (games, films, renders, mods, anything).
+  - Modify, edit, retexture and remix them however you like.
+
+You MUST:
+  - Always give credit: "PSX Furniture Pack by Ethan Dev (lil-qk)"
+    (with a link to https://lil-qk.itch.io/psx-furniture-pack when possible).
+
+You CANNOT:
+  - Resell or redistribute these assets as-is, or as part of another
+    asset pack, whether modified or not.
+
+Made with PSXIFY.

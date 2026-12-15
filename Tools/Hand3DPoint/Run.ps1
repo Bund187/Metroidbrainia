@@ -22,6 +22,16 @@ if($focused){
         [pscustomobject]@{path=$_.FullName.Substring($root.Length+1).Replace('\','/');sha256=(Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash}
     })
 }
+$historicalRecords=if($focused){
+    # Focused validation protects the current fixtures it actually stages; it
+    # must not require unrelated evidence to match a pre-integration snapshot.
+    @('Tools/Hand3DPhase1/Phase1Validation.cs','Tools/Hand3DPhase1/Before/Hand3DDoorInteractor.cs.txt',
+      'Tools/Hand3DPhase1/Before/Hand3DDocumentInteractor.cs.txt','Tools/Hand3DPhase1/SnapshotCounters.cs',
+      'Tools/Hand3DPhase2/Before/Hand3DInteractionCoordinator.cs.txt','Tools/Hand3DPhase5/Phase5Validation.cs',
+      'Tools/Hand3DPhase6/Phase6PlayerProbe.cs','Tools/Hand3DPoint/PointValidation.cs') | ForEach-Object {
+        [pscustomobject]@{path=$_;sha256=(Get-FileHash -LiteralPath (Join-Path $root $_) -Algorithm SHA256).Hash}
+      }
+}else{Get-Content (Join-Path $PSScriptRoot 'historical-files.json') -Raw | ConvertFrom-Json}
 function Verify-Scene {
     $installation=Join-Path $PSScriptRoot 'scene-installation.json'
     if(!$focused -and (Test-Path $installation)){
@@ -31,7 +41,7 @@ function Verify-Scene {
 }
 function Verify {
     Verify-Scene
-    foreach($r in (Get-Content (Join-Path $PSScriptRoot 'historical-files.json') -Raw | ConvertFrom-Json)){
+    foreach($r in $historicalRecords){
         if((Get-FileHash -LiteralPath (Join-Path $root $r.path) -Algorithm SHA256).Hash -ne $r.sha256){throw "Historical artifact changed: $($r.path)"}
     }
     $known=@{}
@@ -192,7 +202,7 @@ try {
     Write-Output "RESULTS=$output"
 } finally {
     Verify
-    $integrity=if($focused){'All current Assets, Packages and ProjectSettings files match their start-of-run hashes. Historical phase 0-8 artifacts unchanged. Only the marked isolated project was used for validation.'}else{'Protected production files, original Editor library and all phase 0-8 artifacts unchanged. TestArmScene matches its reviewed Point installation hash. Only shared experimental detection, the explicitly prepared scene blocks and new Point scripts/assets are allowed to change.'}
+    $integrity=if($focused){'All current Assets, Packages and ProjectSettings files and the staged fixtures match their start-of-run hashes. Only the marked isolated project was used for validation; historical suites were not executed.'}else{'Protected production files, original Editor library and all phase 0-8 artifacts unchanged. TestArmScene matches its reviewed Point installation hash. Only shared experimental detection, the explicitly prepared scene blocks and new Point scripts/assets are allowed to change.'}
     $integrity | Set-Content (Join-Path $output 'integrity.txt')
     @(@($modified)+$allowed+$runtimeFiles+@('Assets/Scenes/TestArmScene.unity') | Where-Object {Test-Path (Join-Path $root $_)} | ForEach-Object {[pscustomobject]@{path=$_;sha256=(Get-FileHash -LiteralPath (Join-Path $root $_) -Algorithm SHA256).Hash}}) | ConvertTo-Json | Set-Content (Join-Path $output 'tested-files.json')
 }

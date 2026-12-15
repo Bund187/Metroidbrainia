@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7edd5450ea1904b478c53bbbda7eeb2a, type: 3}
+  m_Name: Veronica_Bells
+  m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.NotebookNote
+  id: vero_bells_note
+  topicId: topic-01
+  text:
+    m_TableReference:
+      m_TableCollectionName: GUID:e893ccbd4186e8f4f96f4f81728f8288
+    m_TableEntryReference:
+      m_KeyId: 13457776640
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  unlockMode: 1
+  requiredNotes: []
+  references:
+    version: 2
+    RefIds: []

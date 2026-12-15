@@ -3020,7 +3020,7 @@ MonoBehaviour:
   confirmationYesButton: {fileID: 1124628363}
   confirmationNoButton: {fileID: 1741560585}
   loadingOverlay: {fileID: 796637210}
-  gameplaySceneName: Prototype
+  gameplaySceneName: Prototype_3DIntegration
   eventSystem: {fileID: 871467708}
   uiInputModule: {fileID: 871467707}
 --- !u!4 &1298395248

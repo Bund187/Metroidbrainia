@@ -183,6 +183,30 @@ MonoBehaviour:
     m_Key: map.discovery.question.secretPassagePostersDiscoverySummary
     m_Metadata:
       m_Items: []
+  - m_Id: 16985419168440320
+    m_Key: document.David.PointPose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16995182753177600
+    m_Key: document.Morgan.ImportanceBlueprints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16996900370997248
+    m_Key: document.David.OKPose
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16999271197138944
+    m_Key: document.Elisabeth.Bathtub
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20679996316409856
+    m_Key: map.room.receptionRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20680216265711616
+    m_Key: map.room.receptionRoomSummary
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

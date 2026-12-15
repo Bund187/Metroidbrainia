@@ -44,13 +44,18 @@ namespace Metroidbrainia.Hand3DExperiment
         private bool applicationPaused;
         private bool waitForRelease;
         private Hand3DInteractionCoordinator interactions;
+        private Hand3DOKView okView;
+        private bool okViewWaitForActionRelease;
 
         public bool IsArmModeActive { get; private set; }
         public bool IsArmButtonHeld => armMode != null && armMode.IsPressed();
         public Transform PlayerRoot => playerInput != null ? playerInput.transform : null;
+        internal bool CanProcessGameplay => initialized && hasFocus && !applicationPaused && Time.timeScale > 0f
+            && playerInput != null && playerInput.isActiveAndEnabled && playerInput.inputIsActive;
 
         private void Start()
         {
+            okView = GetComponent<Hand3DOKView>();
             if (!ExperimentScope.IsAllowed(this) || playerInput == null || starterInputs == null || fingerState == null
                 || rig == null || armMovement == null || poseActions == null || playerInput.actions == null
                 || playerInput.gameObject.scene != gameObject.scene || starterInputs.gameObject.scene != gameObject.scene
@@ -162,7 +167,13 @@ namespace Metroidbrainia.Hand3DExperiment
             if (!initialized || !hasFocus || applicationPaused || Time.deltaTime <= 0f
                 || playerInput == null || !playerInput.isActiveAndEnabled || !playerInput.inputIsActive)
             {
+                if (okView != null && okView.IsPresenting) okViewWaitForActionRelease = true;
                 EndArmMode();
+                return;
+            }
+            if (okView != null && okView.IsPresenting)
+            {
+                ProcessOKViewInput(action.WasPressedThisFrame(), action.IsPressed());
                 return;
             }
             if (toggleMode.WasPressedThisFrame())
@@ -201,7 +212,8 @@ namespace Metroidbrainia.Hand3DExperiment
                     armMovement.MoveHand(integrated, mouse);
             }
             // Deliberately independent of ArmMode. R3 remains a separate button from right-stick axes.
-            if (action.WasPressedThisFrame())
+            if (!action.IsPressed()) okViewWaitForActionRelease = false;
+            if (action.WasPressedThisFrame() && !okViewWaitForActionRelease)
                 poseActions.TryExecute(action.activeControl?.device is Mouse?Hand3DActionInput.Mouse:action.activeControl?.device is Gamepad?Hand3DActionInput.Gamepad:Hand3DActionInput.Unspecified);
         }
 
@@ -210,6 +222,38 @@ namespace Metroidbrainia.Hand3DExperiment
             SetGameplayBlocked(true);
             armMovement.BeginControl();
             IsArmModeActive = true;
+        }
+
+        internal void BeginOKViewControls()
+        {
+            EndArmMode();
+            SetGameplayBlocked(false);
+            SuspendCharacter(false);
+            okViewWaitForActionRelease = true;
+            waitForRelease = true;
+        }
+
+        internal void EndOKViewControls()
+        {
+            okViewWaitForActionRelease = true;
+            waitForRelease = false;
+            // Resume a continuously held arm button before Starter Assets' camera update,
+            // rather than waiting for another press (or leaving one frame of Look enabled).
+            if (isActiveAndEnabled && CanProcessGameplay && IsArmButtonHeld && armMovement != null
+                && !armMovement.Modes.IsEditing && !armMovement.Modes.IsTransitioning)
+                BeginArmMode();
+            // Look/Move already belong to Starter Assets. Clearing them here can
+            // swallow a held key/stick until its action value changes again.
+        }
+
+        internal void ProcessOKViewInput(bool pressedThisFrame, bool held)
+        {
+            if (!held) okViewWaitForActionRelease = false;
+            if (pressedThisFrame && !okViewWaitForActionRelease)
+            {
+                okViewWaitForActionRelease = true;
+                okView.RequestExit();
+            }
         }
 
         private void SetGameplayBlocked(bool blocked)
@@ -269,17 +313,18 @@ namespace Metroidbrainia.Hand3DExperiment
         private void OnApplicationFocus(bool focused)
         {
             hasFocus = focused;
-            if (!focused) { poseActions?.CancelAction(); EndArmMode(); waitForRelease = true; }
+            if (!focused) { poseActions?.CancelAction(); EndArmMode(); waitForRelease = true; okViewWaitForActionRelease = true; }
         }
 
         private void OnApplicationPause(bool paused)
         {
             applicationPaused = paused;
-            if (paused) { poseActions?.CancelAction(); EndArmMode(); waitForRelease = true; }
+            if (paused) { poseActions?.CancelAction(); EndArmMode(); waitForRelease = true; okViewWaitForActionRelease = true; }
         }
 
         private void OnDisable()
         {
+            if (okView != null) okView.StopImmediately();
             poseActions?.CancelAction();
             EndArmMode();
             SetGameplayBlocked(false);

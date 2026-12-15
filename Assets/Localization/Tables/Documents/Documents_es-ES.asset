@@ -186,6 +186,30 @@ MonoBehaviour:
     m_Localized: En el pasaje secreto hay varios posters colgados de la pared sobre manos interactuando con diferentes cosas.
     m_Metadata:
       m_Items: []
+  - m_Id: 16985419168440320
+    m_Localized: "Recuerdo el d\xEDa en el que te conoc\xED David, dibujabas mis manos mientras yo te miraba. Desde el primer momento supe que con un dedo mover\xEDas mi vida entera."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16995182753177600
+    m_Localized: "El plano arquitect\xF3nico es la esencia, la creaci\xF3n, la base desde que se empieza a contruir un proyecto construible. Es la gu\xEDa del arquitecto, los pilares en los que se fundamenta. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16996900370997248
+    m_Localized: "Entiendo tu frustraci\xF3n cari\xF1o, un hijo es un cambio muy grande. Trata de verlo de otra forma, desde otra perspectiva. Hay cosas que siempre estuvieron ah\xED y que no las ves porque te obcecas en no verlas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16999271197138944
+    m_Localized: "Abrir el grifo no ser\xE1 problema, lo dificil ser\xE1 poner el tap\xF3n. No se si estoy preparada para esto pero he de hacerlo. He de hacerlo por mam\xE1. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20679996316409856
+    m_Localized: "Recepci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20680216265711616
+    m_Localized: "Una peque\xF1a sala que hace de recepci\xF3n de la casa."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

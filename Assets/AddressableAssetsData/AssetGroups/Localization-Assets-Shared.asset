@@ -15,8 +15,18 @@ MonoBehaviour:
   m_GroupName: Localization-Assets-Shared
   m_GUID: 0035db094d62dfc469323e346d181718
   m_SerializeEntries:
+  - m_GUID: 424e0d807b9f5ca4fa20928e1d5cfe54
+    m_Address: Assets/Localization/Tables/Notebook/Notebook Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c28f3d581285b6344a516a44214d2ae2
     m_Address: Assets/Localization/Tables/InGameText/InGameText Shared Data.asset
+    m_ReadOnly: 1
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e893ccbd4186e8f4f96f4f81728f8288
+    m_Address: Assets/Localization/Tables/Evidences/Evidences Shared Data.asset
     m_ReadOnly: 1
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

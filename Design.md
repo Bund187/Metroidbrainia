@@ -711,14 +711,25 @@ Opciones
 
 Por ahora mantener saltar con espacio y shift correr. Sin botones asignados en el gamepad.
 
+## Cuaderno narrativo
 
+`NotebookNote` representa conocimiento narrativo. `MapDiscoveryDefinition` representa conocimiento jugable. Un documento o una observación puede conceder los dos en una sola operación del diario, como ocurre con el documento de campanas. El índice muestra los temas con notas adquiridas y su contador de pendientes.
 
+- **Normal.** Crea un asset en **Create > Metroidbrainia > Notebook > Note** y configura **ID**, **Topic Id**, **Text** y **Unlock Mode > Normal**. Regístralo en **MapSystem > Map Journal State > Notebook Notes**. Asigna el asset a **Normal Notes** en `NotebookNoteAction`, `MapDiscoveryDiscoverAction` o `EnvironmentalObservationTarget`.
+- **Automatic.** Usa el mismo asset con **Unlock Mode > Automatic**. Registra la deducción y todas sus notas normales en el catálogo. En **Required Notes**, asigna cada requisito una sola vez. **Strike Through** empieza desmarcado y permite tachar esa nota al desbloquear la deducción. **New Topic Title** permite elegir un título localizado del mismo tema. El cambio conserva la posición del tema, su contenido y sus pendientes. El índice y el encabezado muestran el título anterior tachado junto al nuevo. El índice permite ocultar y volver a mostrar el título anterior.
 
+La escritura completa marca una nota como leída, tanto al terminar de forma natural como al completarla sobre su fila con clic o con el botón inferior del mando. Cerrar el cuaderno o navegar antes de completarla deja la nota pendiente. Al leer una nota normal se desbloquean las deducciones que ya tienen todos sus requisitos leídos. Si se desbloquean varias, el cuaderno lleva a la primera del catálogo y las demás quedan pendientes. La deducción interactiva sigue congelada.
 
+**MapSystem > Map Screen Controller > Notebook > Deduction Transition Delay** se mide en segundos de tiempo no escalado y vale 1 por defecto. El cuaderno mantiene visible la última nota leída y bloquea el cierre, las pestañas, los temas y el desplazamiento durante la espera. Después enfoca la nueva fila, inicia su escritura y devuelve el control. La desactivación de la interfaz cancela la transición y libera el bloqueo. Al terminar la escritura de una nota automática aparece **Mostrar notas relacionadas**, plegado por defecto. Al expandirlo se ven los textos de sus requisitos en el orden configurado, con las tachaduras vigentes. Consultarlos ahí no marca lecturas.
 
+Para una observación ambiental, añade `EnvironmentalObservationTarget` al objeto padre y un Collider en una capa incluida en la máscara del detector. Puede ser Trigger y estar en un hijo. El detector mantiene la selección por distancia, cono y visibilidad, con preferencia por el candidato más centrado y tolerancia a interrupciones breves. Los objetos de prueba usan 3 m y 0,6 s. La pausa, el cuaderno y la edición de mano reinician la observación.
 
+El guardado v2 conserva los IDs de las notas adquiridas en orden, sus lecturas y la apertura contextual pendiente. Las relaciones, tachaduras y títulos se obtienen de las definiciones. Al cargar se respetan los desbloqueos guardados y una deducción pendiente puede abrirse en contexto al volver al cuaderno. La carga no evalúa requisitos ni reanuda temporizadores. Los campos históricos de procedencia se ignoran. Se descartan las notas y las dos Discoveries experimentales retiradas. Las partidas anteriores al cuaderno conservan su Discovery de campanas y pueden volver a leer el documento para obtener la nota normal.
 
+### Validación en Prototype_3DIntegration
 
-
-
-
+1. En una copia con una partida de prueba separada, activa el objeto raíz **Environmental Observation Tests (enable for testing)**. En la escena está desactivado por defecto. Localiza sus hijos **A - Veronica Bells**, **B - Veronica Complains** y **C - Veronica Medical Report** con **Frame Selected** en la vista Scene. En Play, acércate a cada uno y mantén la mirada centrada durante 0,6 s.
+2. Observa los tres objetos sin abrir el cuaderno. Comprueba que las notas normales aparecen en **Cuaderno Rosa** (A y B) y **Otras notas** (C). Lee A y B por completo. Si la primera apertura lleva a C, sal al índice antes de completar su escritura. Verifica que Illness sigue ausente.
+3. En **Otras notas**, deja terminar C. Durante un segundo debe seguir visible y deben quedar bloqueados el cierre con **M** o **View/Select**, las pestañas y el retorno al índice. Después debe abrirse el mismo tema de Cuaderno Rosa, ahora **Verónica**, desplazarse hasta Illness e iniciar su escritura. En ese momento puedes volver a cerrar o navegar. Repite con otro orden y termina la última nota mediante clic. En otra prueba sitúa el cursor del mando sobre la fila y usa el botón inferior (A/Cruz).
+4. Termina Illness, despliega y pliega **Mostrar notas relacionadas** y comprueba el orden A, B y C. Alterna los títulos tachados en el índice y comprueba también el encabezado. Para probar una tachadura, activa una sola casilla en **Veronica_Illness > Required Notes**, comprueba la misma nota en su tema y en el desplegable, y vuelve a desmarcarla.
+5. Con partidas de prueba, recarga tras descubrir todo con una lectura pendiente, tras desbloquear Illness con su escritura pendiente y después de leerla. Comprueba los pendientes, el contexto y el título. En otra partida de prueba, deja desactivados A/B/C y abre el documento de campanas. Debe conceder la Discovery jugable y una sola nota normal de campanas.
