@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Rooms_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 3312bbec16117ce42812a3172e478b54, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 5787300321910784
+    m_Localized: Main Hall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5787394165268480
+    m_Localized: Seems like the entrance of the house
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6486756868579328
+    m_Localized: Dining Room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6486838598787072
+    m_Localized: A big room with a wide table to eat.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6487786415022080
+    m_Localized: Bedroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6487951733514240
+    m_Localized: A bedroom with a bed and a desk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488386536038400
+    m_Localized: Bathroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488438373441536
+    m_Localized: A full equiped bathroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488639632924672
+    m_Localized: Studio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488749255254016
+    m_Localized: A room with a big desk and a blueprint hanging on the wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6489093959933952
+    m_Localized: This room has no light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6489623415316480
+    m_Localized: Dark Room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6489936276840448
+    m_Localized: Kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6490481435697152
+    m_Localized: A fully equiped kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6490764970647552
+    m_Localized: Secret Passage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6490853688565760
+    m_Localized: A secret passage behind an invisible wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20679996316409856
+    m_Localized: Reception
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20680216265711616
+    m_Localized: A small room as a house reception.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23950472132050944
+    m_Localized: Art Room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718818706079744
+    m_Localized: Hall 2F
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Rooms Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Rooms
+  m_TableCollectionNameGuidString: 3312bbec16117ce42812a3172e478b54
+  m_Entries:
+  - m_Id: 5787300321910784
+    m_Key: map.room.MainHallName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5787394165268480
+    m_Key: map.room.entranceSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6486756868579328
+    m_Key: map.room.diningRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6486838598787072
+    m_Key: map.room.diningRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6487786415022080
+    m_Key: map.room.bedRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6487951733514240
+    m_Key: map.room.bedRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488386536038400
+    m_Key: map.room.bathRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488438373441536
+    m_Key: map.room.bathRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488639632924672
+    m_Key: map.room.studioRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6488749255254016
+    m_Key: map.room.studioRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6489093959933952
+    m_Key: map.room.darkRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6489623415316480
+    m_Key: map.room.darkRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6489936276840448
+    m_Key: map.room.kitchenRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6490481435697152
+    m_Key: map.room.kitchenRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6490764970647552
+    m_Key: map.room.secretpassageRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6490853688565760
+    m_Key: map.room.secretpassageRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20679996316409856
+    m_Key: map.room.receptionRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 20680216265711616
+    m_Key: map.room.receptionRoomSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 23950472132050944
+    m_Key: map.room.artRoomName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 718818706079744
+    m_Key: map.room.Hall2FName
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 68106302719262806
+  references:
+    version: 2
+    RefIds:
+    - rid: 68106302719262806
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797354247069

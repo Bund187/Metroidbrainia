@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: InGameDocs_es-ES
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-ES
+  m_SharedData: {fileID: 11400000, guid: f2215fb2d27c6d647a8602d4ad61d5a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 4342487563198464
+    m_Localized: "Recuerdo cuando ya casi no me pod\xEDa mover. Mi madre me di\xF3 una campanita para cuando quer\xEDa pedir algo. Solo ten\xEDa que hacerla sonar y al poco tiempo se abr\xEDa la puerta y all\xED estaba mi madre."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4342560908992512
+    m_Localized: "Cuando mi movilidad no pod\xEDa empeorar, empec\xE9 a perder la vista. Fu\xE9 como si las paredes desaparecieran y fantaseaba con poder atravesarlas. Tambi\xE9n recuerdo ver flashes de un extra\xF1o icono, algo as\xED:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019003904000
+    m_Localized: "Recuerdo el d\xEDa en el que te conoc\xED David, dibujabas mis manos mientras yo te miraba. Desde el primer momento supe que con un dedo mover\xEDas mi vida entera.\n\n\n\n-Elena-"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875520
+    m_Localized: "El plano arquitect\xF3nico es la esencia, la creaci\xF3n, la base desde que se empieza a contruir un proyecto construible. Es la gu\xEDa del arquitecto, los pilares en los que se fundamenta. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875521
+    m_Localized: "Entiendo tu frustraci\xF3n cari\xF1o, un hijo es un cambio muy grande. Trata de verlo de otra forma, desde otra perspectiva. Hay cosas que siempre estuvieron ah\xED y que no las ves porque te obcecas en no verlas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875522
+    m_Localized: "El grifo ya est\xE1 abierto, lo dificil ser\xE1 poner el tap\xF3n, ahora ni siquiera lo veo. Pero he de hacerlo, he de hacerlo por mam\xE1. "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875528
+    m_Localized: "No puedo m\xE1s, amo a Elena y al peque\xF1o Oscar pero es demasiado para mi. Recuerdo cuando solo estabamos mi cuaderno y yo. Todo era m\xE1s simple, m\xE1s f\xE1cil."
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

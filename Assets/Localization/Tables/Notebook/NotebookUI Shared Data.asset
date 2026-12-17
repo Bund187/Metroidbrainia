@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: NotebookUI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: NotebookUI
+  m_TableCollectionNameGuidString: 424e0d807b9f5ca4fa20928e1d5cfe54
+  m_Entries:
+  - m_Id: 119946756096
+    m_Key: notes.hideOldTitles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 279225450496
+    m_Key: notes.showOldTitles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 434611830784
+    m_Key: notes.titles.Veronica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 702980177920
+    m_Key: notes.titles.Pinknotebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 795829485568
+    m_Key: notes.titles.David
+    m_Metadata:
+      m_Items: []
+  - m_Id: 843074125824
+    m_Key: notes.titles.Artnotebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 967053557760
+    m_Key: notes.titles.Morgan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1014168174592
+    m_Key: notes.titles.Achitectnotebook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1163686723584
+    m_Key: notes.hideOriginals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1294985216000
+    m_Key: notes.showOriginals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1499059077120
+    m_Key: notes.titles.picsDraws
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1704080850944
+    m_Key: notes.return
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1809374658560
+    m_Key: notes.index
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1958557663232
+    m_Key: notes.tab
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7044948180992
+    m_Key: notes.titles.othernotes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7044948180993
+    m_Key: notes.relatedNotes
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 68106256098000981
+  references:
+    version: 2
+    RefIds:
+    - rid: 68106256098000981
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1797167711084

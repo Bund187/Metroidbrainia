@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Discoveries_es-ES
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-ES
+  m_SharedData: {fileID: 11400000, guid: 4864daed465a7e24a840e3627e04ef60, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 6834931429105664
+    m_Localized: En el pasaje secreto hay varios posters colgados de la pared sobre manos interactuando con diferentes cosas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6534001072627712
+    m_Localized: Posters sobre interactuar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6532579140657152
+    m_Localized: "Hay una habitaci\xF3n totalmente a oscuras"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6532461935026176
+    m_Localized: "Habitaci\xF3n Oscura"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6531445739053056
+    m_Localized: "En el comedor hay un extra\xF1o icono pintado en la pared"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6521139147137024
+    m_Localized: Icono en la pared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6520385447485440
+    m_Localized: En el estudio hay un interruptor echando chispas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6520314379198464
+    m_Localized: Interruptor Defectuoso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6519211113668608
+    m_Localized: "En el estudio hay un plano de una parte de la casa donde hab\xEDa dibujadas varias campanas en diferentes tama\xF1os"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6518954992689152
+    m_Localized: Plano Campanas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6148331808317440
+    m_Localized: He cuatro campanas junto a una gran puerta.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6148121342337024
+    m_Localized: "Cuatro peque\xF1as campanas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4932822515712
+    m_Localized: "Hay una ba\xF1era con el grifo abierto y el agua corriendo. No veo el tap\xF3n por ninguna parte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4725623898112
+    m_Localized: "Ba\xF1era sin tap\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1907986939904
+    m_Localized: "Un mensaje oculto revelado tras mirar a trav\xE9s de la pose OK. Dice: \"Ve y mira aquello que est\xE1 oculto\""
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837723959296
+    m_Localized: Mensaje oculto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 595807322112
+    m_Localized: "Unos posters colgados de la pared de mujeres haciendo el simbolo OK con una mano y mirando a trav\xE9s del indice y pulgar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7526825984
+    m_Localized: Bosquejos pose en OK
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

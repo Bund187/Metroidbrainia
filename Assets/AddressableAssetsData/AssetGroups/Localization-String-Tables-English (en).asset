@@ -16,19 +16,25 @@ MonoBehaviour:
   m_GUID: f080b11092489cd4c8db5f6fb47ef708
   m_SerializeEntries:
   - m_GUID: 06c3b892c29f89840ab3ef50f358acd8
-    m_Address: Documents_en
+    m_Address: InGameDocs_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0a095b82358d78f48a567da54ea4e9bf
-    m_Address: Evidences_en
+    m_Address: NotebookNotes_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b5e31da24b4ac24391d2efef7725735
+    m_Address: Discoveries_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5942fc98230c1ec479bf1d6a02a668f6
-    m_Address: Notebook_en
+    m_Address: NotebookUI_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en
@@ -39,8 +45,20 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-en
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 983e1a8387c716e4e965c06b11fa2836
+    m_Address: Rooms_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c66c62a255f9a9e498ee7d399ac15bfb
     m_Address: InGameText_en
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e04bda34cb835744281e7b36c317ddad
+    m_Address: DiscoveryDocs_en
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en

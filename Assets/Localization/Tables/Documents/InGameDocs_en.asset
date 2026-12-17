@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: InGameDocs_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: f2215fb2d27c6d647a8602d4ad61d5a6, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 4342487563198464
+    m_Localized: I remember when I could barely move anymore. My mother gave me a little bell to ring whenever I wanted something. All I had to do was ring it, and soon after, the door would open and there was my mother.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4342560908992512
+    m_Localized: "When my mobility couldn\xB4t get worst, I began to lose my sight. It was as if the walls were disappearing and I fantasized about being able to walk right through them. I also remember seeing flashes of a strange icon, something like this:"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019003904000
+    m_Localized: 'I remember the day I met you, David. You were drawing my hands while I watched you. From the very first moment, I knew that with just one finger, you would change my whole life.
+
+
+
+
+      -Elena-'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875520
+    m_Localized: "The architectural plan is the essence, the creation, and the foundation from the moment a buildable project begins. It is the architect\u2019s guide\u2014the pillars upon which the project is built."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875521
+    m_Localized: "I understand your frustration, honey\u2014having a child is a huge change. Try to look at it differently, from another perspective. There are things that have always been there, but you don't see them because you're so determined not to."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875522
+    m_Localized: "The tap\u2019s already running; the hard bit will be putting the plug back in \u2013 I can\u2019t even see it now. But I\u2019ve got to do it; I\u2019ve got to do it for Mum."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 24363019024875528
+    m_Localized: I can't take it anymore. I love Elena and little Oscar, but this is too much for me. I remember when it was just me and my notebook. Everything was simpler, easier.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

@@ -6,11 +6,21 @@ using UnityEngine;
 [CustomEditor(typeof(NotebookNote))]
 public sealed class NotebookNoteEditor : Editor
 {
+    private static readonly string[] TopicIds = { "veronica", "david", "morgan", "other_notes" };
+    private static readonly string[] TopicLabels = TopicIds.Select(id =>
+        System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(id.Replace('_', ' '))).ToArray();
+
     public override void OnInspectorGUI()
     {
         serializedObject.Update();
         Draw("id");
-        Draw("topicId");
+        var topic = serializedObject.FindProperty("topicId");
+        int current = System.Array.IndexOf(TopicIds, topic.stringValue);
+        int selected = EditorGUILayout.Popup("Topic", current, TopicLabels);
+        if (selected >= 0 && selected != current)
+            topic.stringValue = TopicIds[selected];
+        else if (current < 0)
+            EditorGUILayout.HelpBox("Select a notebook topic.", MessageType.Warning);
         Draw("text");
         Draw("unlockMode");
         bool automatic = serializedObject.FindProperty("unlockMode").intValue == (int)NotebookUnlockMode.Automatic;

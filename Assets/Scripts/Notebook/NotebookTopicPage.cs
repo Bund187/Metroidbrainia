@@ -379,7 +379,7 @@ namespace Metroidbrainia
         }
 
         internal static Action BindString(string key, Action<string> apply, TMP_Text target) =>
-            target != null ? BindString(new LocalizedString("Notebook", key), apply) : null;
+            target != null ? BindString(new LocalizedString("NotebookUI", key), apply) : null;
 
         internal static Action BindString(LocalizedString source, Action<string> apply)
         {

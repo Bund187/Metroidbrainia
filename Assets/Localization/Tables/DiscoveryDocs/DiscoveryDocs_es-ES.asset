@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: DiscoveryDocs_es-ES
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: es-ES
+  m_SharedData: {fileID: 11400000, guid: 94d1b2c1887624d459a55ae03723e6c8, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 6148580878671872
+    m_Localized: Nota sobre campanas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6148756104110080
+    m_Localized: Una nota donde se menciona abrir una puerta con campanas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 305323829248000
+    m_Localized: Nota mal escrita
+    m_Metadata:
+      m_Items: []
+  - m_Id: 305536824393728
+    m_Localized: "\xBFUna nota habla sobre un tap\xF3n invisible?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46303166464
+    m_Localized: "Nota sobre icono extra\xF1o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46319943680
+    m_Localized: "Encontr\xE9 una nota hablando de ceguera y traspasar paredes. Menciona un icono extra\xF1o "
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46319943681
+    m_Localized: Carta de apoyo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 46319943682
+    m_Localized: "Una carta apoyando a David, dici\xE9ndole que tiene que ver las cosas de otra manera. Mirarlo todo desde otra perspectiva. "
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

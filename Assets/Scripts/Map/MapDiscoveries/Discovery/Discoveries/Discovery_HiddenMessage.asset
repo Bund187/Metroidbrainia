@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 540fece87b151bc40b353e7fa59a6376, type: 3}
+  m_Name: Discovery_HiddenMessage
+  m_EditorClassIdentifier: Assembly-CSharp::Metroidbrainia.MapDiscoveryDefinition
+  id: hiddenmessage
+  displayName:
+    m_TableReference:
+      m_TableCollectionName: GUID:4864daed465a7e24a840e3627e04ef60
+    m_TableEntryReference:
+      m_KeyId: 1837723959296
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  summary:
+    m_TableReference:
+      m_TableCollectionName: GUID:4864daed465a7e24a840e3627e04ef60
+    m_TableEntryReference:
+      m_KeyId: 1907986939904
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  relatedRoom: {fileID: 11400000, guid: 90553c43f57398d479daa2dd5561d015, type: 2}
+  type: 1
+  references:
+    version: 2
+    RefIds: []

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: diningroom
   displayName:
     m_TableReference:
-      m_TableCollectionName: GUID:f2215fb2d27c6d647a8602d4ad61d5a6
+      m_TableCollectionName: GUID:3312bbec16117ce42812a3172e478b54
     m_TableEntryReference:
       m_KeyId: 6486756868579328
       m_Key: 
@@ -24,7 +24,7 @@ MonoBehaviour:
     m_LocalVariables: []
   summary:
     m_TableReference:
-      m_TableCollectionName: GUID:f2215fb2d27c6d647a8602d4ad61d5a6
+      m_TableCollectionName: GUID:3312bbec16117ce42812a3172e478b54
     m_TableEntryReference:
       m_KeyId: 6486838598787072
       m_Key: 

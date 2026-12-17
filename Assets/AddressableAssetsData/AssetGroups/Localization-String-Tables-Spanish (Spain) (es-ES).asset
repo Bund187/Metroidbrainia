@@ -16,7 +16,13 @@ MonoBehaviour:
   m_GUID: 1ef48ab1b59c4f84b9165b269cebca32
   m_SerializeEntries:
   - m_GUID: 05fa9d8715575a249be280d4da1065d8
-    m_Address: Notebook_es-ES
+    m_Address: NotebookUI_es-ES
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-ES
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 29f25a2d92cede7419e5d585d991d6ba
+    m_Address: DiscoveryDocs_es-ES
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-es-ES
@@ -33,14 +39,26 @@ MonoBehaviour:
     m_SerializedLabels:
     - Locale-es-ES
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a4ea33344c12a8e4b9f3484272eb764a
+    m_Address: Rooms_es-ES
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-ES
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: abb5051e99d16a94b9326717aaa8432a
-    m_Address: Documents_es-ES
+    m_Address: InGameDocs_es-ES
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-es-ES
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ad63214d10430524db355bd37416561e
+    m_Address: Discoveries_es-ES
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-es-ES
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b5c7fb5bb9975a84599cfff93a36f570
-    m_Address: Evidences_es-ES
+    m_Address: NotebookNotes_es-ES
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-es-ES

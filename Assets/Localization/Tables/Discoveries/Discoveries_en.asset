@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Discoveries_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 4864daed465a7e24a840e3627e04ef60, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 6834931429105664
+    m_Localized: In the secret passage, there are several posters hanging on the wall depicting hands interacting with various objects.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6534001072627712
+    m_Localized: interacting Posters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6532579140657152
+    m_Localized: There is a room totally dark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6532461935026176
+    m_Localized: Dark Room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6531445739053056
+    m_Localized: In the dining room there is a strange icon painted on the wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6521139147137024
+    m_Localized: Icon Wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6520385447485440
+    m_Localized: "There\u2019s a switch in the study that\u2019s sparking"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6520314379198464
+    m_Localized: Faulty Switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6519211113668608
+    m_Localized: In the study, there is a floor plan of part of the house on which several bells of different sizes are drawn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6518954992689152
+    m_Localized: Bells Blueprint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6148331808317440
+    m_Localized: I found four bells next to a big door.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6148121342337024
+    m_Localized: Four little bells
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4932822515712
+    m_Localized: "There\u2019s a bath with the tap running and water pouring out. I can\u2019t see the plug anywhere."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4725623898112
+    m_Localized: Bathtub without a plug
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1907986939904
+    m_Localized: "A hidden message revealed when you look through the OK sign. It says: \u2018Go and see what is hidden\u2019"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1837723959296
+    m_Localized: Hidden Message
+    m_Metadata:
+      m_Items: []
+  - m_Id: 595807322112
+    m_Localized: Some posters hanging on the wall showing women making the OK sign with one hand and looking through their index finger and thumb.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7526825984
+    m_Localized: Ok pose sketches
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

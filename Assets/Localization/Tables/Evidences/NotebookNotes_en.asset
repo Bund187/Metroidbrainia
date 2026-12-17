@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: NotebookNotes_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: e893ccbd4186e8f4f96f4f81728f8288, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 13457776640
+    m_Localized: I found a page from a pink notebook. Its author apparently used a bell to call her mother.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 285465653895168
+    m_Localized: I found a page from a pink notebook. It looks as though it was written with great effort. For some reason, it talks about how difficult it is to put the plug in the bath.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4748203939479552
+    m_Localized: A page from in a sketchbook signed by Elena. It tells of the day she met David and how he drew her hands.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3971734388752384
+    m_Localized: A page from a pink notebook; it looks as though it was written by a girl. The author was not only disabled but was also losing her sight.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4748856170528768
+    m_Localized: It seems that the owner of the notebook is going through a rough patch because of his newborn son. The author is trying to offer him support with this letter.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4749769157263360
+    m_Localized: The author seems desperate. He says he loves Elena and his son, yet at the same time he feels empty. He treasures the notebook to an excessive degree.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4750519971233792
+    m_Localized: The owner of the sketchbook seems to be called David; his wife is called Elena and they have a son.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4751113788211200
+    m_Localized: The author comes across as an architect speaking passionately about the importance of blueprints.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5019492356866048
+    m_Localized: There is a television on, showing a news report on a loop. It is reporting on an imminent nuclear attack and urging the public to take shelter.
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

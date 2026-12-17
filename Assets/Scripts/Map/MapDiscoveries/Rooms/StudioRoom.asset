@@ -15,7 +15,7 @@ MonoBehaviour:
   id: studioroom
   displayName:
     m_TableReference:
-      m_TableCollectionName: GUID:f2215fb2d27c6d647a8602d4ad61d5a6
+      m_TableCollectionName: GUID:3312bbec16117ce42812a3172e478b54
     m_TableEntryReference:
       m_KeyId: 6488639632924672
       m_Key: 
@@ -24,7 +24,7 @@ MonoBehaviour:
     m_LocalVariables: []
   summary:
     m_TableReference:
-      m_TableCollectionName: GUID:f2215fb2d27c6d647a8602d4ad61d5a6
+      m_TableCollectionName: GUID:3312bbec16117ce42812a3172e478b54
     m_TableEntryReference:
       m_KeyId: 6488749255254016
       m_Key: 
