@@ -94,20 +94,19 @@ namespace Metroidbrainia
 
         private void OnChanged() => dirty = true;
 
+        internal Button TabButton => tabButton;
         public NotebookNote PendingOpen => state?.PendingOpen;
+        internal NotebookTopicPage TopicFor(NotebookNote note) =>
+            topics.FirstOrDefault(topic => topic.Ready && topic.Id == note.TopicId);
         public void ClearPendingOpen() => state?.ClearPendingOpen();
 
         public void OpenContext(NotebookNote note)
         {
             if (note == null)
                 return;
-            foreach (var topic in topics)
-            {
-                if (topic.Id != note.TopicId || !topic.Ready)
-                    continue;
+            var topic = TopicFor(note);
+            if (topic != null)
                 Select(topic, note);
-                return;
-            }
         }
 
         private void Select(NotebookTopicPage topic, NotebookNote focus = null)

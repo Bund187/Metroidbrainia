@@ -29,6 +29,8 @@ namespace Metroidbrainia
         public NotebookState Notebook => notebook ??= new NotebookState(notebookNotes, message => Debug.LogError(message, this));
 
         public bool WasRestored { get; private set; }
+        public bool HasPendingRooms => roomStates.ContainsValue(MapEntryState.PendingReveal);
+        public bool HasPendingDiscoveries => discoveryStates.ContainsValue(MapEntryState.PendingReveal);
 
         public MapProgressData CaptureProgress()
         {
@@ -67,7 +69,7 @@ namespace Metroidbrainia
             IReadOnlyDictionary<string, MapRoomDefinition> rooms,
             IReadOnlyDictionary<string, MapDiscoveryDefinition> discoveries,
             IReadOnlyDictionary<string, MapRoomVariantDefinition> variants,
-            bool completePendingReveals = true)
+            bool completePendingReveals = false)
         {
             var envelope = new SaveGameData { version = SaveGameData.CurrentVersion, map = progress, world = new WorldProgressData() };
             if (rooms == null || discoveries == null || variants == null || !SaveGameService.Validate(envelope, out _))
@@ -131,6 +133,12 @@ namespace Metroidbrainia
         {
             if (discovery == null || discovery.Type != MapDiscoveryType.Question || !resolvedDiscoveries.Add(discovery))
                 return false;
+            // An update can replay a reveal, but must never discover a hidden entry.
+            if (GetDiscoveryState(discovery) == MapEntryState.Revealed)
+            {
+                discoveryStates[discovery] = MapEntryState.PendingReveal;
+                DiscoveryStateChanged?.Invoke(discovery, MapEntryState.PendingReveal);
+            }
             DiscoveryResolutionChanged?.Invoke(discovery, true);
             return true;
         }
@@ -151,6 +159,11 @@ namespace Metroidbrainia
             if (previous == variant)
                 return false;
             roomVariants[room] = variant;
+            if (GetRoomState(room) == MapEntryState.Revealed)
+            {
+                roomStates[room] = MapEntryState.PendingReveal;
+                RoomStateChanged?.Invoke(room, MapEntryState.PendingReveal);
+            }
             RoomVariantChanged?.Invoke(room, previous, variant);
             return true;
         }

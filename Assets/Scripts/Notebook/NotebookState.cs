@@ -85,6 +85,7 @@ namespace Metroidbrainia
             .Select(requirement => requirement.Note).ToHashSet();
 
         public IEnumerable<NotebookNote> NotesInOrder() => progress.notes.Select(entry => notes[entry.id]);
+        public bool HasUnreadNotes => progress.notes.Exists(entry => !entry.read);
 
         public bool IsRead(NotebookNote note) => unlocked.TryGetValue(note.Id, out var entry) && entry.read;
 

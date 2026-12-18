@@ -56,6 +56,10 @@ namespace Metroidbrainia
         private bool mapTabWasInteractable;
         private bool discoveryTabWasInteractable;
         private bool notesTabWasInteractable;
+        private MapJournalState journal;
+        private GameObject mapNotification;
+        private GameObject discoveryNotification;
+        private GameObject notesNotification;
 
         public bool IsOpen { get; private set; }
         public bool IsContentInteractionBlocked { get; private set; }
@@ -99,10 +103,50 @@ namespace Metroidbrainia
             discoveryTabButton.onClick.AddListener(ShowDiscoveriesTab);
             contentRaycaster = canvas.GetComponent<GraphicRaycaster>();
             notebook.Initialize(SelectNotesTab, ShowNotesIndex, SetContentInteractionBlocked);
+            journal = GetComponent<MapJournalState>();
+            if (journal != null)
+            {
+                mapNotification = FindNotification(mapTabButton);
+                discoveryNotification = FindNotification(discoveryTabButton);
+                notesNotification = FindNotification(notebook.TabButton);
+                journal.RoomStateChanged += RefreshMapNotification;
+                journal.DiscoveryStateChanged += RefreshDiscoveryNotification;
+                journal.Notebook.Changed += RefreshNotesNotification;
+                RefreshNotifications();
+            }
             initialized = true;
             ApplyTab();
             mapRoot.SetActive(false);
         }
+
+        private static GameObject FindNotification(Button button)
+        {
+            if (button == null)
+                return null;
+            var child = button.transform.Find("NewNotification");
+            if (child == null || !child.TryGetComponent<Image>(out var image))
+                return null;
+            image.raycastTarget = false;
+            image.enabled = true;
+            return child.gameObject;
+        }
+
+        private void RefreshNotifications()
+        {
+            if (journal == null)
+                return;
+            mapNotification?.SetActive(journal.HasPendingRooms);
+            discoveryNotification?.SetActive(journal.HasPendingDiscoveries);
+            RefreshNotesNotification();
+        }
+
+        private void RefreshMapNotification(MapRoomDefinition room, MapEntryState state) =>
+            mapNotification?.SetActive(journal.HasPendingRooms);
+
+        private void RefreshDiscoveryNotification(MapDiscoveryDefinition discovery, MapEntryState state) =>
+            discoveryNotification?.SetActive(journal.HasPendingDiscoveries);
+
+        private void RefreshNotesNotification() => notesNotification?.SetActive(journal.Notebook.HasUnreadNotes);
 
         private void Update()
         {
@@ -231,12 +275,10 @@ namespace Metroidbrainia
                 return;
 
             IsOpen = true;
-            NotebookNote pending = notebook.PendingOpen;
-            if (pending != null)
-                CurrentTab = MapTab.Notes;
+            CurrentTab = MapTab.Map;
+            RefreshNotifications();
             ApplyTab();
             mapRoot.SetActive(true);
-            notebook.OpenContext(pending);
             Canvas.ForceUpdateCanvases();
             if (!cursorInitialized)
             {
@@ -299,6 +341,17 @@ namespace Metroidbrainia
         public void ShowDiscoveriesTab()
         {
             SetTab(MapTab.Discoveries);
+        }
+
+        internal NotebookTopicPage TopicFor(NotebookNote note) => notebook.TopicFor(note);
+
+        internal void ShowNote(NotebookNote note)
+        {
+            if (!IsOpen || IsContentInteractionBlocked || !notebook.Available || journal == null
+                || note == null || !journal.Notebook.IsUnlocked(note) || notebook.TopicFor(note) == null)
+                return;
+            SetTab(MapTab.Notes);
+            notebook.OpenContext(note);
         }
 
         private void SelectNotesTab()
@@ -384,6 +437,12 @@ namespace Metroidbrainia
 
         private void OnDestroy()
         {
+            if (journal != null)
+            {
+                journal.RoomStateChanged -= RefreshMapNotification;
+                journal.DiscoveryStateChanged -= RefreshDiscoveryNotification;
+                journal.Notebook.Changed -= RefreshNotesNotification;
+            }
             if (mapTabButton != null)
                 mapTabButton.onClick.RemoveListener(ShowMapTab);
             if (discoveryTabButton != null)

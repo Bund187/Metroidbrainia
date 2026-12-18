@@ -69,6 +69,7 @@ namespace Metroidbrainia
             subscribedJournal.RoomVariantChanged += OnRoomVariantChanged;
             subscribedJournal.DiscoveryStateChanged += OnDiscoveryStateChanged;
             subscribedJournal.DiscoveryResolutionChanged += OnDiscoveryResolutionChanged;
+            subscribedJournal.Notebook.Changed += OnNotesChanged;
             CacheMarkers();
             foreach (MapRoomDiscoveryMarker marker in markers)
             {
@@ -142,16 +143,36 @@ namespace Metroidbrainia
                 ? resolvedQuestionSprite : questionSprite;
         }
 
+        private void OnNotesChanged()
+        {
+            RefreshMarkers();
+            RebuildDiscoveryList();
+        }
+
+        private bool HasDiscovery(MapDiscoveryDefinition discovery) => discovery != null && journalState != null
+            && journalState.GetDiscoveryState(discovery) != MapEntryState.Undiscovered;
+
+        private NotebookTopicPage KnownTopic(NotebookNote note) =>
+            note != null && journalState != null && journalState.Notebook.IsUnlocked(note)
+                ? mapScreenController.TopicFor(note) : null;
+
         private void RefreshMarkers()
         {
             bool blocked = revealing || (mapScreenController != null && mapScreenController.IsContentInteractionBlocked);
             foreach (MapRoomDiscoveryMarker marker in markers)
             {
-                if (marker == null || marker.DiscoveryDefinition == null)
+                if (marker == null)
                     continue;
-                bool known = journalState != null
-                    && journalState.GetDiscoveryState(marker.DiscoveryDefinition) != MapEntryState.Undiscovered;
-                marker.Configure(known, GetDiscoverySprite(marker.DiscoveryDefinition), blocked);
+                var discovery = marker.DiscoveryDefinition;
+                if (HasDiscovery(discovery))
+                {
+                    marker.Configure(true, GetDiscoverySprite(discovery), blocked);
+                    continue;
+                }
+                var topic = KnownTopic(marker.NotebookNote);
+                int number = 0;
+                var title = topic?.GetNoteTitle(marker.NotebookNote, out number);
+                marker.Configure(topic != null, documentSprite, blocked, title, number);
             }
         }
 
@@ -159,7 +180,7 @@ namespace Metroidbrainia
         {
             if (!IsMapPageVisible || revealing || mapScreenController.IsContentInteractionBlocked
                 || journalState == null || marker == null
-                || journalState.GetDiscoveryState(marker.DiscoveryDefinition) == MapEntryState.Undiscovered)
+                || !marker.Known)
                 return;
             bool wasOpen = openMarker == marker;
             CloseMarkerLabel();
@@ -226,17 +247,31 @@ namespace Metroidbrainia
                 return;
 
             var included = new HashSet<MapDiscoveryDefinition>();
+            var includedNotes = new HashSet<NotebookNote>();
             foreach (MapRoomDiscoveryMarker marker in children)
             {
-                MapDiscoveryDefinition discovery = marker != null ? marker.DiscoveryDefinition : null;
-                if (discovery == null || journalState.GetDiscoveryState(discovery) == MapEntryState.Undiscovered
-                    || !included.Add(discovery))
+                if (marker == null)
                     continue;
-                MapRoomDiscoverySummaryItemView item = Instantiate(discoverySummaryItemPrefab, discoveryListContainer, false);
-                item.gameObject.SetActive(true);
-                summaryItems.Add(item);
-                item.Bind(discovery, GetDiscoverySprite(discovery), OnDiscoveryItemClicked);
+                var discovery = marker.DiscoveryDefinition;
+                if (HasDiscovery(discovery) && included.Add(discovery))
+                    CreateSummaryItem().Bind(discovery, GetDiscoverySprite(discovery), OnDiscoveryItemClicked);
+
+                var note = marker.NotebookNote;
+                var topic = KnownTopic(note);
+                if (topic != null && includedNotes.Add(note))
+                {
+                    var title = topic.GetNoteTitle(note, out int number);
+                    CreateSummaryItem().BindTitle(title, documentSprite, () => mapScreenController.ShowNote(note), number);
+                }
             }
+        }
+
+        private MapRoomDiscoverySummaryItemView CreateSummaryItem()
+        {
+            var item = Instantiate(discoverySummaryItemPrefab, discoveryListContainer, false);
+            item.gameObject.SetActive(true);
+            summaryItems.Add(item);
+            return item;
         }
 
         private void ClearDiscoveryList()
@@ -498,6 +533,7 @@ namespace Metroidbrainia
                 subscribedJournal.RoomVariantChanged -= OnRoomVariantChanged;
                 subscribedJournal.DiscoveryStateChanged -= OnDiscoveryStateChanged;
                 subscribedJournal.DiscoveryResolutionChanged -= OnDiscoveryResolutionChanged;
+                subscribedJournal.Notebook.Changed -= OnNotesChanged;
             }
             subscribedJournal = null;
             CloseMarkerLabel();

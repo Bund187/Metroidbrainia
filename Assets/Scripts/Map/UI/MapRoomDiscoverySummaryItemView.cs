@@ -13,9 +13,9 @@ namespace Metroidbrainia
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private Button button;
 
-        private MapDiscoveryDefinition discovery;
         private LocalizedString boundTitle;
-        private Action<MapDiscoveryDefinition> clicked;
+        private Action clicked;
+        private int noteNumber;
 
         private bool Initialize()
         {
@@ -41,16 +41,21 @@ namespace Metroidbrainia
 
         public bool Bind(MapDiscoveryDefinition definition, Sprite icon, Action<MapDiscoveryDefinition> onClicked)
         {
+            return BindTitle(definition?.DisplayName, icon, () => onClicked?.Invoke(definition));
+        }
+
+        internal bool BindTitle(LocalizedString title, Sprite icon, Action onClicked, int number = 0)
+        {
             Unbind();
-            if (!Initialize() || definition == null)
+            if (!Initialize() || title == null)
                 return false;
-            discovery = definition;
+            noteNumber = number;
             clicked = onClicked;
             iconImage.sprite = icon;
             button.interactable = true;
-            if (definition.DisplayName != null && !definition.DisplayName.IsEmpty)
+            if (!title.IsEmpty)
             {
-                boundTitle = definition.DisplayName;
+                boundTitle = title;
                 boundTitle.StringChanged += UpdateTitle;
             }
             return true;
@@ -61,7 +66,6 @@ namespace Metroidbrainia
             if (boundTitle != null)
                 boundTitle.StringChanged -= UpdateTitle;
             boundTitle = null;
-            discovery = null;
             clicked = null;
             if (titleText != null)
                 titleText.text = string.Empty;
@@ -72,13 +76,13 @@ namespace Metroidbrainia
         private void UpdateTitle(string value)
         {
             if (titleText != null)
-                titleText.text = value;
+                titleText.text = noteNumber > 0 ? $"{value} · {noteNumber}" : value;
         }
 
         private void OnClicked()
         {
-            if (isActiveAndEnabled && discovery != null && button != null && button.IsInteractable())
-                clicked?.Invoke(discovery);
+            if (isActiveAndEnabled && button != null && button.IsInteractable())
+                clicked?.Invoke();
         }
 
         private void OnDisable()

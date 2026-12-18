@@ -10,6 +10,7 @@ namespace Metroidbrainia
     public sealed class MapRoomDiscoveryMarker : MonoBehaviour
     {
         [SerializeField] private MapDiscoveryDefinition discoveryDefinition;
+        [SerializeField] private NotebookNote notebookNote;
         [SerializeField] private Image iconImage;
         [SerializeField] private Button button;
         [SerializeField] private TMP_Text labelText;
@@ -20,8 +21,13 @@ namespace Metroidbrainia
         private LocalizedString boundLabel;
         private CanvasGroup labelCanvasGroup;
         private bool labelGroupCached;
+        private LocalizedString title;
+        private int noteNumber;
+        private Sprite originalIcon;
 
         public MapDiscoveryDefinition DiscoveryDefinition => discoveryDefinition;
+        public NotebookNote NotebookNote => notebookNote;
+        internal bool Known => known;
         public event Action<MapRoomDiscoveryMarker> Clicked;
 
         public bool Initialize()
@@ -30,13 +36,14 @@ namespace Metroidbrainia
                 iconImage = GetComponent<Image>();
             if (button == null)
                 button = GetComponent<Button>();
-            if (discoveryDefinition == null || iconImage == null || button == null || labelText == null)
+            if ((discoveryDefinition == null && notebookNote == null) || iconImage == null || button == null || labelText == null)
             {
-                Debug.LogError("Assign the discovery, marker Image/Button and its IconLabel TMP.", this);
+                Debug.LogError("Assign a discovery or notebook note, marker Image/Button and its IconLabel TMP.", this);
                 return false;
             }
             if (!labelGroupCached)
             {
+                originalIcon = iconImage.sprite;
                 labelCanvasGroup = labelText.GetComponent<CanvasGroup>();
                 labelGroupCached = true;
             }
@@ -53,15 +60,18 @@ namespace Metroidbrainia
             ApplyVisibility();
         }
 
-        public void Configure(bool isKnown, Sprite icon, bool blocked)
+        public void Configure(bool isKnown, Sprite icon, bool blocked, LocalizedString noteTitle = null, int number = 0)
         {
             if (!Initialize())
                 return;
             known = isKnown;
             interactionBlocked = blocked;
-            iconImage.sprite = icon;
-            if (!known)
-                SetLabelOpen(false);
+            title = isKnown ? noteTitle ?? discoveryDefinition?.DisplayName : null;
+            noteNumber = number;
+            iconImage.sprite = notebookNote != null && discoveryDefinition == null && originalIcon != null
+                ? originalIcon : icon;
+            if (labelOpen)
+                SetLabelOpen(known);
             ApplyVisibility();
         }
 
@@ -95,10 +105,9 @@ namespace Metroidbrainia
                 labelCanvasGroup.interactable = false;
                 labelCanvasGroup.blocksRaycasts = false;
             }
-            if (labelOpen && discoveryDefinition != null && discoveryDefinition.DisplayName != null
-                && !discoveryDefinition.DisplayName.IsEmpty)
+            if (labelOpen && title != null && !title.IsEmpty)
             {
-                boundLabel = discoveryDefinition.DisplayName;
+                boundLabel = title;
                 boundLabel.StringChanged += UpdateLabel;
             }
         }
@@ -106,7 +115,7 @@ namespace Metroidbrainia
         private void UpdateLabel(string value)
         {
             if (labelText != null)
-                labelText.text = value;
+                labelText.text = noteNumber > 0 ? $"{value} · {noteNumber}" : value;
         }
 
         private void OnClicked()

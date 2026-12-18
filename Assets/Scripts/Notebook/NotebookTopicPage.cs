@@ -168,15 +168,23 @@ namespace Metroidbrainia
                 page.SetActive(false);
         }
 
+        private LocalizedString ReplacementTitle(NotebookNote[] notes) => allowTitleChange
+            ? notes.LastOrDefault(note => note.UnlockMode == NotebookUnlockMode.Automatic && !note.NewTopicTitle.IsEmpty)?.NewTopicTitle : null;
+
+        internal LocalizedString GetNoteTitle(NotebookNote note, out int number)
+        {
+            var notes = state.NotesInOrder().Where(entry => entry.TopicId == id).ToArray();
+            number = Array.IndexOf(notes, note) + 1;
+            return ReplacementTitle(notes) ?? new LocalizedString("NotebookUI", initialTitleKey);
+        }
+
         public void Refresh()
         {
             if (!Ready)
                 return;
             var notes = state.NotesInOrder().Where(note => note.TopicId == id).ToArray();
             unreadCount = notes.Count(note => !state.IsRead(note));
-            var overrideTitle = allowTitleChange
-                ? notes.LastOrDefault(note => note.UnlockMode == NotebookUnlockMode.Automatic && !note.NewTopicTitle.IsEmpty)?.NewTopicTitle : null;
-            UpdateTitleBinding(overrideTitle);
+            UpdateTitleBinding(ReplacementTitle(notes));
             UpdateLabels();
             bool hasNotes = notes.Length > 0;
             if (indexButton.gameObject.activeSelf != hasNotes)
